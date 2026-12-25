@@ -1,24 +1,27 @@
 {
   "manifest_version": 3,
-  "name": "Judge Studio: themes for CSES, oj.uz and AtCoder",
+  "name": "Judge Studio: themes for CSES, oj.uz, AtCoder, QOJ and DMOJ",
   "short_name": "Judge Studio",
-  "version": "2.1.0",
-  "description": "Rebuilds CSES, oj.uz and AtCoder around painted scenes, woodblock prints, manga ink, pixel art and newsprint.",
+  "version": "2.2.0",
+  "description": "Rebuilds CSES, oj.uz, AtCoder, QOJ and DMOJ around painted scenes, woodblock prints, manga ink, pixel art and newsprint.",
   "minimum_chrome_version": "121",
   "permissions": [
     "storage",
     "unlimitedStorage",
-    "offscreen"
+    "offscreen",
+    "declarativeNetRequestWithHostAccess"
   ],
   "host_permissions": [
-    "http://localhost/*"
+    "http://localhost/*",
+    "https://kenkoooo.com/*",
+    "https://atcoder-tagged-backend.onrender.com/*"
   ],
   "commands": {
     "send-problem": {
       "suggested_key": {
         "default": "Alt+Shift+U"
       },
-      "description": "Send the oj.uz problem to cph-ng"
+      "description": "Send the oj.uz or QOJ problem to cph-ng"
     }
   },
   "icons": {
@@ -47,10 +50,22 @@
         "https://cses.fi/*",
         "https://www.cses.fi/*",
         "https://oj.uz/*",
-        "https://atcoder.jp/*"
+        "https://atcoder.jp/*",
+        "https://qoj.ac/*",
+        "https://www.qoj.ac/*",
+        "https://dmoj.ca/*",
+        "https://www.dmoj.ca/*"
       ],
       "exclude_matches": [
-        "https://oj.uz/static/*"
+        "https://oj.uz/static/*",
+        "https://qoj.ac/download.php*",
+        "https://qoj.ac/cached-downloads/*",
+        "https://www.qoj.ac/download.php*",
+        "https://www.qoj.ac/cached-downloads/*",
+        "https://dmoj.ca/admin/*",
+        "https://dmoj.ca/api/*",
+        "https://www.dmoj.ca/admin/*",
+        "https://www.dmoj.ca/api/*"
       ],
       "css": [
         "css/page.css"
@@ -66,9 +81,12 @@
         "src/shell-css.js",
         "src/shell.js",
         "src/task.js",
+        "src/lookup.js",
+        "src/stitch.js",
         "src/reading.js",
         "src/scene.js",
         "src/look.js",
+        "src/hue.js",
         "src/moments-css.js",
         "src/moments.js",
         "src/watch.js",
@@ -89,7 +107,11 @@
         "https://cses.fi/*",
         "https://www.cses.fi/*",
         "https://oj.uz/*",
-        "https://atcoder.jp/*"
+        "https://atcoder.jp/*",
+        "https://qoj.ac/*",
+        "https://www.qoj.ac/*",
+        "https://dmoj.ca/*",
+        "https://www.dmoj.ca/*"
       ]
     },
     {
@@ -97,7 +119,9 @@
         "pdf/*"
       ],
       "matches": [
-        "https://oj.uz/*"
+        "https://oj.uz/*",
+        "https://qoj.ac/*",
+        "https://www.qoj.ac/*"
       ]
     }
   ],

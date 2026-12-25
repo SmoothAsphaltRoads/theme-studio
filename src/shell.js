@@ -23,7 +23,7 @@ JST.shell = (() => {
   /* ---------- which of the site's elements stay visible ---------- */
   const mark = (el, name, v = '') => { el.setAttribute(name, v); marked.push([el, name]); };
   const unmark = () => { for (const [el, name] of marked) el.removeAttribute(name); marked = []; };
-  const floats = el => /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName) || el.matches('.modal, #fixed-server-timer, #scroll-page-top, .tooltip, .popover');
+  const floats = el => /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName) || el.matches('.modal, #fixed-server-timer, #scroll-page-top, .tooltip, .popover, #contest-info, #announcement, .featherlight, .select2-container, body > svg');
 
   /* ---------- the site's own dialogs ---------- */
   // They sit deep inside the page, so the layout would cover them. The browser's top layer is above
@@ -81,6 +81,7 @@ JST.shell = (() => {
   // The small line that says where this problem sits, worded the way each theme would
   function place_(m, cfg) {
     const n = m.no, of = m.of, jp = cfg.japanese && JP.test(cfg.theme);
+    if (m.code) return jp ? '問題' : `${{ arcade: 'STAGE', news: 'No.', race: 'Car', blueprint: 'Sheet' }[cfg.theme] || 'Problem'} ${m.code}`; // a number from the site's whole archive
     if (m.letter) return jp ? m.letter + '問題' : cfg.theme === 'arcade' ? 'STAGE ' + m.letter : 'Problem ' + m.letter;
     if (jp && m.chapter) return `第${kanji(m.chapter)}章`;
     if (jp && n) return `第${kanji(n)}問`;
@@ -107,7 +108,10 @@ JST.shell = (() => {
   function facts(m) {
     const list = [...(m.facts || [])];
     if (m.diff) list.push(['Level', DIFF[m.diff], m.diff]);
-    return list.length ? h('ul.facts', {}, list.map(([k, v, d]) => h('li', { 'data-k': k.toLowerCase(), 'data-diff': d }, h('b', {}, v), h('span', {}, k)))) : null;
+    if (!list.length && !m.asks) return null;
+    const items = list.map(([k, v, d]) => h('li', { 'data-k': k.toLowerCase(), 'data-diff': d }, h('b', {}, v), h('span', {}, k)));
+    if (m.asks) items.splice(list.findLastIndex(([k]) => /^(Time|Memory)$/.test(k)) + 1, 0, ...m.asks.items); // right after the limits
+    return [h('ul.facts', {}, items), m.asks?.row];
   }
   const tabs = m => (m.tabs?.length > 1 ? h('nav.tabs', { 'aria-label': 'Sections' }, m.tabs.map(t => a('', t, h('span', {}, t.t), t.badge && h('em', {}, t.badge)))) : null);
 
@@ -116,10 +120,11 @@ JST.shell = (() => {
     const crumb = m.crumb && m.crumb.t !== m.title ? a('.crumb', m.crumb, icon('back', 13), m.crumb.t) : null;
     return h('section.hero', {},
       h('div.wrap', {},
+        m.ghost && h('span.ghost', { 'aria-hidden': 'true', 'data-long': m.ghost.length > 4 }, m.ghost),
         h('div.plate', {},
-          (where || m.kicker || crumb) && h('p.kicker', {}, where && h('span.where', { lang: /[一-龠]/.test(where) ? 'ja' : null }, where), m.kicker && h('span.set', {}, m.kicker), m.of && JP.test(cfg.theme) && h('span.pos', {}, `${m.no} / ${m.of}`), !m.kicker && crumb),
-          h('h1.title', { 'data-long': m.title.length > 46 ? '2' : m.title.length > 24 ? '1' : null }, m.title),
-          m.tags?.length && h('ul.tags', {}, m.tags.map(t => h('li', {}, t.href ? a('', t) : t))),
+          (where || m.kicker || crumb) && h('p.kicker', {}, where && h('span.where', { lang: /[一-龠]/.test(where) ? 'ja' : null }, where), (m.kicker || (m.code && cfg.japanese && JP.test(cfg.theme) && '#' + m.code)) && h('span.set', {}, m.kicker || '#' + m.code), m.of && JP.test(cfg.theme) && h('span.pos', {}, `${m.no} / ${m.of}`), !m.kicker && crumb),
+          h('h1.title', { lang: m.lang, 'data-long': m.title.length > 46 ? '2' : m.title.length > 24 ? '1' : null }, m.title),
+          m.tags?.length ? h('ul.tags', {}, m.tags.map(t => h('li', {}, t.href ? a('', t) : t))) : null,
           facts(m),
           m.tools),
         m.show,
@@ -136,9 +141,9 @@ JST.shell = (() => {
     const box = app?.querySelector('.modes'); if (!box) return;
     const at = root.activeElement?.closest('.modes') && root.activeElement.textContent;
     const done = e => { const b = e.currentTarget; b.dataset.done = ''; setTimeout(() => delete b.dataset.done, 1200); };
-    box.replaceChildren(...groups.map(g => h('div.lang', { role: 'group', 'aria-label': g.label }, g.items.map(x => h('button', { type: 'button', 'aria-pressed': String(!!x.on), title: x.title, lang: x.lang, onclick: x.go }, x.t)))),
+    box.replaceChildren(...groups.map(g => h('div.lang', { role: 'group', 'aria-label': g.label }, g.items.map(x => x.href && !x.on ? h('a', { href: x.href, lang: x.lang, title: x.title }, x.t) : h('button', { type: 'button', 'aria-pressed': String(!!x.on), title: x.title, lang: x.lang, onclick: x.go }, x.t)))),
       ...(copy ? [h('button.btn.sq', { type: 'button', title: copy.t, 'aria-label': copy.t, disabled: copy.off, onclick: e => { copy.go(); done(e); } }, icon('copy', 17), icon('check', 17))] : []));
-    if (at) [...box.querySelectorAll('button')].find(b => b.textContent === at)?.focus();
+    if (at) [...box.querySelectorAll('button, a')].find(b => b.textContent === at)?.focus();
   }
   // The title in the reader's language, under the site's own
   function alias(t, lang) {
@@ -168,7 +173,7 @@ JST.shell = (() => {
         h('span.t', {}, p.t, p.sub && h('small', {}, p.sub)),
         p.tags?.length ? h('span.tags', {}, p.tags.map(t => h('i', {}, t))) : null,
         p.score && signed && h('span.score', {}, h('i'), h('b', {}, '')),
-        big ? h('span.lim', {}, [p.time, p.memory].filter(Boolean).join(' · ')) : p.solved != null && h('span.s', { title: pct != null ? `${pct}% of those who tried` : null }, p.solved.toLocaleString('en')),
+        big ? h('span.lim', {}, [p.time, p.memory].filter(Boolean).join(' · ')) : p.stat ? h('span.s.long', { title: p.statTitle || 'Accepted of all submissions' }, p.stat) : p.solved != null && h('span.s', { title: pct != null ? `${pct}% of those who tried` : null }, p.solved.toLocaleString('en')),
         p.diff && h('span.d', {}, DIFF[p.diff]),
         p.state && h('span.st', {}, p.state === 'done' && icon('check', 14), h('span.sr', {}, STATE[p.state]))));
   }
@@ -188,7 +193,7 @@ JST.shell = (() => {
   // search, difficulty and "unsolved" for any list
   function tools(m) {
     const all = m.chapters.flatMap(c => c.items), count = d => all.filter(p => p.diff === d).length, signed = all.some(p => p.state);
-    if (all.length < 9) return null;
+    if (all.length < 9 && !m.search) return null;
     let want = '', word = '';
     const apply = () => {
       for (const li of app.querySelectorAll('.tiles > li')) li.hidden = !((!want || (want === 'open' ? li.dataset.state !== 'done' : li.dataset.diff === want)) && (!word || li.dataset.find.includes(word)));
@@ -197,15 +202,19 @@ JST.shell = (() => {
     };
     const chips = [['', 'All', all.length], ['easy', 'Easy', count('easy')], ['medium', 'Medium', count('medium')], ['hard', 'Hard', count('hard')], signed && ['open', 'Unsolved', all.filter(p => p.state !== 'done').length]].filter(c => c && c[2]);
     const row = h('div.chips', { role: 'group', 'aria-label': 'Filter' }, chips.map(([v, t, n]) => h('button', { type: 'button', value: v, 'aria-pressed': String(v === ''), onclick: e => { want = v; for (const b of row.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); apply(); } }, t, h('i', {}, n))));
+    const list = m.sorts?.length ? h('div.chips', { role: 'group', 'aria-label': 'Sort by' }, h('span.capt', {}, 'Sort'), m.sorts.map(s => a('', s))) : null;
+    const extra = m.toggles?.length ? h('div.chips', { role: 'group', 'aria-label': 'Show' }, m.toggles.map(t => h('button', { type: 'button', 'aria-pressed': String(!!t.on), onclick: () => t.el.click() }, t.t))) : null;
     const next = signed && all.find(p => p.state !== 'done');
     return h('div.tools', {},
-      h('label.find', {}, icon('find', 15), h('input', { type: 'search', placeholder: 'Find a problem', 'aria-label': 'Find a problem', oninput: e => { word = e.target.value.trim().toLowerCase(); apply(); } })),
-      row,
+      h('label.find', {}, icon('find', 15), h('input', { type: 'search', placeholder: 'Find a problem', 'aria-label': 'Find a problem', oninput: e => { word = e.target.value.trim().toLowerCase(); apply(); }, onkeydown: m.search && (e => { if (e.key === 'Enter' && e.target.value.trim()) location.href = m.search(e.target.value.trim()); }) }),
+        m.search && h('kbd', { title: 'Search the whole site' }, 'Enter: all')),
+      chips.length > 1 && row, list, extra,
       next && a('.btn.go', { href: next.href, t: '' }, h('span', {}, `Next up: ${next.t}`), icon('arrow', 15)));
   }
 
   /* ---------- side column ---------- */
   const glass = () => h('div.glass', { 'aria-hidden': 'true' }, h('div.frost'));
+  const opened = new Map(); // what somebody has unfolded stays so when the page is drawn again
   function card(box) {
     if (box.node) {
       const copy = box.node.cloneNode(true);
@@ -217,6 +226,14 @@ JST.shell = (() => {
       }
       return h('section.pane.card.raw', {}, glass(), h('h2', {}, box.title), copy);
     }
+    if (box.about) return h('section.pane.card.about', {}, glass(), h('h2', {}, box.title),
+      h('dl', {}, box.about.map(x => {
+        if (!x.shut) return [h('dt', {}, x.t), h('dd', {}, x.rows ? h('ul', {}, x.rows.map(([k, v]) => h('li', {}, h('span', {}, k), h('b', {}, v)))) : x.links.length ? x.links.map((l, i) => [i > 0 && ', ', a('', l)]) : x.text)];
+        const d = h('details', { ontoggle: () => { opened.set(x.t, d.open); if (d.open && !d.lastChild.textContent) d.lastChild.textContent = x.shut(); } }, h('summary', {}, x.t), h('p'));
+        if (opened.get(x.t)) d.open = true;
+        return h('dd', {}, d);
+      })),
+      box.items.length > 0 && h('ul', {}, box.items.map(x => h('li', {}, a('', x, h('span.t', {}, x.t))))));
     const done = box.items.filter(i => i.state === 'done').length, list = box.items.some(i => i.id);
     return h('section.pane.card' + (list ? '.set' : ''), {}, glass(),
       h('h2', {}, h('span', {}, box.title), list && done > 0 && h('small', {}, `${done} / ${box.items.length}`)),
@@ -227,29 +244,33 @@ JST.shell = (() => {
     m.next ? a('.next', { href: m.next.href, t: '' }, h('span', {}, h('small', {}, 'Next'), m.next.t), icon('arrow')) : null);
 
   function foot(site) {
-    const links = $$(site === 'atcoder' ? 'footer.footer li a' : 'footer .footer-nav a').map(x => ({ t: txt(x), href: x.getAttribute('href'), el: x })).filter(x => x.t);
-    const note = txt(document.querySelector(site === 'atcoder' ? '#copyright' : 'footer .copyright-section p'));
-    return links.length || note ? h('footer.foot', {}, h('div.wrap', {}, links.map(l => a('', l)), note && h('span', {}, note))) : null;
+    const links = $$({ atcoder: 'footer.footer li a', qoj: '.uoj-footer a[href]', dmoj: '#footer-content a' }[site] || 'footer .footer-nav a').map(x => ({ t: txt(x), href: x.getAttribute('href'), el: x })).filter(x => x.t);
+    const note = txt(document.querySelector({ atcoder: '#copyright', qoj: '.uoj-footer .list-inline' }[site] || 'footer .copyright-section p'));
+    const pick = site === 'dmoj' && document.querySelector('#footer-content select'), said = pick && h('select', { 'aria-label': 'Language', onchange: () => { pick.value = said.value; pick.dispatchEvent(new Event('change', { bubbles: true })); } }, [...pick.options].map(o => h('option', { value: o.value, selected: o.selected }, txt(o))));
+    return links.length || note ? h('footer.foot', {}, h('div.wrap', {}, links.map(l => a('', l)), note && h('span', {}, note), said)) : null;
   }
 
   /* ---------- the page ---------- */
   function draw(reader, site, m, navData, cfg, act) {
     attach();
     const top = root.querySelector('.scene'); // the picture is already up; keep it
-    place(m.keep, m.drop || []);
     signed = !!reader.me();
-    const view = m.live && cfg.view === 'cinema' ? 'cinema' : cfg.view;
-    const cards = view === 'focus' || (view === 'split' && m.form) ? [] : [m.kind === 'list' && m.chapters.length > 1 && index(m), ...(m.side || []).filter(s => s.node || s.items?.length).map(card)].filter(Boolean);
+    const view = cfg.view;
+    place(m.keep, (m.drop || []).filter(n => view !== 'focus' || !m.lift?.includes(n))); // without a side column, what would go there stays on the page
+    const cards = view === 'focus' || (view === 'split' && m.form) ? [] : [m.kind === 'list' && m.chapters.length > 1 && index(m), ...(m.side || []).filter(s => s.node || s.about || s.items?.length).map(card)].filter(Boolean);
+    if (m.sewn && view !== 'focus') cards.unshift(m.sewn);
     if (m.kind === 'list') m.tools = tools(m);
     const slot = h('slot', { name: 'main' });
-    app = h('div.app', { 'data-theme': cfg.theme, 'data-view': view, 'data-kind': m.kind, 'data-site': site, 'data-diff': m.diff, 'data-live': m.live || null, 'data-wide': m.wide || null, 'data-form': m.form ? '' : null },
+    app = h('div.app', { 'data-theme': cfg.theme, 'data-view': view, 'data-kind': m.kind, 'data-site': site, 'data-diff': m.diff, 'data-live': m.live || null, 'data-wide': m.wide || null, 'data-form': m.form ? '' : null, 'data-lead': m.lead ? '' : null },
       nav(reader, navData, cfg, act),
       hero(m, cfg, act),
       h('main.stage.wrap' + (cards.length ? '' : '.solo'), {},
         h('div.main', {},
+          m.sewn && view === 'focus' && m.sewn,
           m.kind === 'list' && [board(m), h('p.pane.none', { hidden: true }, glass(), h('span', {}, 'Nothing matches. Clear the search or pick another level.')), m.extra?.length && h('p.extra', {}, m.extra.map(x => a('', x)))],
-          m.keep.length ? (m.open ? h('div.open', {}, slot) : h('div.pane.sheet', {}, glass(), h('div.work', {}, slot))) : null,
-          m.kind === 'problem' && pager(m)),
+          m.keep.length ? (m.open ? h('div.open', {}, slot) : h('div.pane.sheet' + (m.away ? '.away' : ''), {}, glass(), h('div.work', {}, slot))) : null,
+          m.kind === 'problem' && pager(m),
+          view === 'focus' && (m.side || []).filter(s => s.stays).map(card)),
         cards.length ? h('aside.side', {}, cards) : null),
       foot(site));
     over = h('div.over');
@@ -277,7 +298,8 @@ JST.shell = (() => {
   // Marks the samples so CSS can pair them, and gives each a Copy button inside its own label
   function dress(reader, m, act) {
     if (m.kind !== 'problem') return;
-    for (const s of reader.samples(m.keep[0])) {
+    if (m.away) return;
+    for (const s of reader.samples(m.rest ? m.body : m.keep[0])) {
       mark(s.pre, 'data-jst-io', s.kind); mark(s.label, 'data-jst-io', s.kind + '-label');
       if (s.part) { mark(s.part, 'data-jst-part', s.kind); if (s.section !== s.part) mark(s.section, 'data-jst-part', s.kind); continue; } // AtCoder has its own Copy buttons
       const sr = s.label.shadowRoot || s.label.attachShadow({ mode: 'open' });

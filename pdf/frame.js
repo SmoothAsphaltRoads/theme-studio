@@ -72,7 +72,7 @@ function cut(from, [x0, y0, x1, y1], size) {
 
 addEventListener('message', async e => {
   const port = e.ports[0], job = e.data;
-  if (e.origin !== 'https://oj.uz' || !port || !(job?.pdf instanceof ArrayBuffer)) return;
+  if (!/^https:\/\/(oj\.uz|(www\.)?qoj\.ac)$/.test(e.origin) || !port || !(job?.pdf instanceof ArrayBuffer)) return;
   try { port.postMessage(await convert(new Uint8Array(job.pdf), String(job.title || ''))); }
   catch (err) { port.postMessage({ ok: false, why: 'error', note: String(err?.message || err) }); }
 });

@@ -1,6 +1,6 @@
 const { h } = JST, $ = s => document.querySelector(s), frame = $('iframe'), store = chrome.storage.local;
 const SLOTS = { home: ['Home', 'Lists and other pages'], easy: ['Easy', 'Easy problems'], medium: ['Medium', 'Medium problems'], hard: ['Hard', 'Hard problems'] };
-const SITES = { cses: 'CSES', ojuz: 'oj.uz', atcoder: 'AtCoder' };
+const SITES = { cses: 'CSES', ojuz: 'oj.uz', atcoder: 'AtCoder', qoj: 'QOJ', dmoj: 'DMOJ' };
 const PLAYS = [['open', 'Opening'], ['start', 'Submit'], ['judging', 'Judging'], ['FIRST', 'First try'], ['AC', 'Accepted'], ['BACK', 'Comeback'], ['PART', 'Partial'], ['WA', 'Wrong answer'], ['TLE', 'Too slow'], ['MLE', 'Memory'], ['RE', 'Crash'], ['CE', 'Compile error'], ['RANK', 'New rank']];
 let cfg, mine = {}, tab = 'Theme', page = 'problem', diff = 'medium', kind = 'scenes', slot = 'medium', sure = 0;
 
@@ -46,7 +46,7 @@ const TABS = {
     h('section', {}, h('h2', {}, 'Translation'), seg('Translation', { auto: 'Automatic', ask: 'When I ask', never: 'Off' }, cfg.translate, id => change({ translate: id })),
       h('label.row' + (cfg.translate === 'never' ? '.dim' : ''), {}, h('span', {}, h('b', {}, 'Translate into')), h('select', { 'data-key': 'lang', disabled: cfg.translate === 'never', onchange: e => change({ lang: e.target.value }) }, Object.entries(JST.translate.LANGS).map(([id, t]) => h('option', { value: id, selected: cfg.lang === id }, t)))),
       h('p', {}, 'Automatic translates pages that are not in English and have no version in your language. Only the problem text is sent, to Google Translate, without cookies or the address of the page.')),
-    h('section', {}, h('h2', {}, 'Statements'), toggle('pdfText', 'Show PDF statements as text', 'oj.uz. Read on your computer; the PDF stays one click away'), toggle('darkPdf', 'Darken PDFs', 'In dark themes, when you do open one'), toggle('code', 'Code viewer', 'Colours, folding and full screen in editorials and submissions'), toggle('siteFont', "Keep the site's own font in statements")),
+    h('section', {}, h('h2', {}, 'Statements'), toggle('pdfText', 'Show PDF statements as text', 'oj.uz and QOJ. Read on your computer; the PDF stays one click away'), toggle('darkPdf', 'Darken PDFs', 'In dark themes, when you do open one'), toggle('code', 'Code viewer', 'Colours, folding and full screen in editorials and submissions'), toggle('siteFont', "Keep the site's own font in statements")),
     h('section', {}, toggle('motes', 'Petals, rain and fireflies', 'They stop when you stop, and in live contests'), toggle('still', 'Keep everything still', 'No motion at all, verdicts become a small note'), toggle('countdown', 'Countdown to the next contest', "On AtCoder's front page")),
   ],
   Moments: () => [
@@ -56,7 +56,7 @@ const TABS = {
   ],
   Sites: () => [
     h('section', {}, Object.entries(SITES).map(([id, name]) => h('label.row', {}, h('span', {}, h('b', {}, name)), h('span.switch', {}, h('input', { type: 'checkbox', 'data-key': id, checked: cfg.sites[id], onchange: e => change({ sites: { ...cfg.sites, [id]: e.target.checked } }) }), h('i'))))),
-    h('section', {}, h('h2', {}, 'Editor'), h('p', {}, 'Problems on oj.uz have a button that sends the name, limits and samples to cph-ng in VS Code. Alt+Shift+U does the same. Competitive Companion covers CSES and AtCoder.'),
+    h('section', {}, h('h2', {}, 'Editor'), h('p', {}, 'Problems on oj.uz and QOJ have a button that sends the name, limits and samples to cph-ng in VS Code. Alt+Shift+U does the same. Competitive Companion covers CSES, AtCoder and DMOJ.'),
       h('label.row', {}, h('span', {}, h('b', {}, 'Port'), h('small', {}, 'The one in the settings of cph-ng, usually 27121')), h('input', { type: 'number', 'data-key': 'port', min: 1, max: 65535, value: cfg.port, onchange: e => { const n = +e.target.value; if (Number.isInteger(n) && n > 0 && n < 65536) quietly({ port: n }); else e.target.value = cfg.port; } }))),
     h('section', {}, h('h2', {}, 'Your own CSS'), h('p', {}, 'Applies to the layout. Colours are variables such as --j-accent and --j-text.'), h('textarea', { spellcheck: 'false', 'data-key': 'css', 'aria-label': 'Your own CSS', placeholder: '.title { font-style: italic }', oninput: e => quietly({ css: e.target.value }) }, cfg.css)),
     h('section', {}, h('h2', {}, 'Settings file'), h('div.acts', {},

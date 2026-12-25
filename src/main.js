@@ -1,7 +1,7 @@
-// Starts on every page of the three sites: picks the look, waits for the page, and hands it to the shell.
+// Starts on every page of the sites: picks the look, waits for the page, and hands it to the shell.
 (() => {
   const site = JST.readers.of(location.hostname);
-  if (!site) return;
+  if (!site || !/html/.test(document.contentType)) return; // the browser also starts this on a PDF or a picture opened by itself
   const reader = JST.readers[site], html = document.documentElement, path = location.pathname, { $, $$, txt } = JST.readers, { h, look } = JST;
   let cfg, memo = {}, mine = {}, model = null, ready = false, opened = null;
 
@@ -19,6 +19,9 @@
       const data = reader.nav(path);
       const pic = look.dress(cfg, site, model, mine);
       if (model.kind === 'home') model.show = countdown(model.upcoming[0]);
+      if (site === 'atcoder' && model.kind === 'problem' && model.span && !model.live) model.asks = JST.lookup.parts(model.id);
+      if (site === 'ojuz' && model.kind === 'problem') model.sewn = JST.stitch.card(model.id, active);
+      const typing = !!JST.shell.root?.activeElement?.closest('.tabs');
       const app = JST.shell.draw(reader, site, model, data, cfg, act);
       app.querySelector('.nav > .wrap').dataset.date = [model.live ? 'Live edition' : 'Daily edition', new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 'Price: one submission'].join('  ·  ');
       look.backdrop(cfg, model, pic);
@@ -28,12 +31,25 @@
       JST.shell.followScores(model);
       JST.reading.show(model, cfg, act, site + path);
       if (site === 'atcoder') ink();
+      if (site === 'qoj' || site === 'dmoj') JST.hue.follow(reader.ready());
+      if (site === 'qoj') tabbed(typing);
+      if (sending) busy();
       if (model.store) keep(model.store);
     } catch (e) {
       // Whatever went wrong, the site itself must keep working.
       console.error('[Judge Studio]', e);
       look.undress();
     }
+  }
+  // QOJ keeps the sections of a problem on one page. Its script only moves the class "active", so that is what to watch.
+  let strip = null;
+  const open = () => $$('.uoj-content ul.nav-tabs a.active, .uoj-content .tab-pane.active').map(e => e.id || e.getAttribute('href')).join();
+  function tabbed(focus) {
+    if (focus) JST.shell.app.querySelector('.tabs [aria-current]')?.focus();
+    const box = $('.uoj-content ul.nav-tabs'); if (!box || strip) return;
+    strip = box; let was = open();
+    const seen = new MutationObserver(() => { const now = open(); if (now === was || !$('.uoj-content .tab-content > .tab-pane.active')) return; was = now; if (active()) render(); });
+    for (const p of [box, ...$$('.uoj-content .tab-content > .tab-pane')]) seen.observe(p, { subtree: p === box, attributes: true, attributeFilter: ['class'] });
   }
   const act = {
     palette: () => palette(), quick: e => quick(e), send: () => send(),
@@ -44,7 +60,7 @@
 
   // A task page knows its neighbours only once the list has been seen: fetch it once, then remember it.
   async function learn() {
-    if (!model?.wantsList || (site === 'cses' && !/^\/problemset\//.test(path))) return;
+    if (!model?.wantsList || !/^(cses|atcoder)$/.test(site) || (site === 'cses' && !/^\/problemset\//.test(path))) return;
     try {
       const url = site === 'cses' ? '/problemset/' : `/contests/${model.contest}/tasks`;
       const res = await fetch(url, { credentials: 'same-origin' });
@@ -97,6 +113,8 @@
     for (const c of memo.cses?.chapters || []) for (const p of c.items) all.push({ t: p.t, sub: c.name, href: 'https://cses.fi' + p.href, site: 'cses', state: p.state });
     for (const [c, v] of Object.entries(memo.atcoder || {})) for (const p of v.tasks) all.push({ t: `${p.no} - ${p.t}`, sub: c.toUpperCase(), href: 'https://atcoder.jp' + p.href, site: 'atcoder' });
     for (const p of memo.ojuz?.items || []) all.push({ t: p.t, sub: p.sub, href: 'https://oj.uz' + p.href, site: 'ojuz' });
+    for (const p of memo.qoj?.items || []) all.push({ t: p.t, sub: p.sub, href: 'https://qoj.ac' + p.href, site: 'qoj' });
+    for (const p of memo.dmoj?.items || []) all.push({ t: p.t, sub: p.sub, href: 'https://dmoj.ca' + p.href, site: 'dmoj' });
     return all.sort((a, b) => (b.site === site) - (a.site === site));
   }
   function palette() {
@@ -107,6 +125,7 @@
     const show = q => {
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const hit = all.filter(p => { const s = `${p.t} ${p.sub}`.toLowerCase(); return words.every(w => s.includes(w)); }).sort((a, b) => (words[0] ? b.t.toLowerCase().startsWith(words[0]) - a.t.toLowerCase().startsWith(words[0]) : 0)).slice(0, 9);
+      if (/^(qoj|dmoj)$/.test(site) && q.trim()) hit.push({ t: `Search ${reader.brand} for “${q.trim()}”`, sub: 'All problems', href: `/problems${site === 'dmoj' ? '/' : ''}?search=${encodeURIComponent(q.trim())}` });
       list.replaceChildren(...(hit.length ? hit.map((p, i) => h('li', { role: 'option', 'aria-selected': String(i === 0) }, h('a', { href: p.href }, h('b', {}, p.t), h('span', {}, p.sub)))) : [h('li.empty', {}, all.length ? 'No problem by that name' : 'Open a problem list once and its problems show up here')]));
     };
     const input = h('input', {
@@ -135,18 +154,20 @@
   }
 
   /* ---------- to the editor ---------- */
-  // oj.uz only: Competitive Companion does this on the other two. Also works while the look is off.
-  const problem = () => { try { const m = site === 'ojuz' && ready && reader.page(path, memo); return m && m.kind === 'problem' ? m : null; } catch { return null; } };
+  // oj.uz and QOJ only: Competitive Companion does this on the others. Also works while the look is off.
+  const problem = () => { try { const m = /^(ojuz|qoj)$/.test(site) && ready && reader.page(path, memo); return m && m.kind === 'problem' ? m : null; } catch { return null; } };
   let sending = false;
+  const button = () => JST.shell.app?.querySelector('.send');
+  const busy = () => { if (button()) { delete button().dataset.done; button().dataset.busy = ''; } }; // also after a redraw in the meantime
   async function send() {
-    const m = problem(), button = () => JST.shell.app?.querySelector('.send');
+    const m = problem();
     if (!m || sending) return;
-    sending = true; if (button()) { delete button().dataset.done; button().dataset.busy = ''; }
+    sending = true; busy();
     const told = await JST.task.send(m, cfg.port), b = button();
     sending = false; JST.shell.say(told);
     if (b) { delete b.dataset.busy; if (told.ok) { b.dataset.done = ''; setTimeout(() => delete b.dataset.done, 1600); } }
   }
-  chrome.runtime.onMessage.addListener((q, from, answer) => { if (q?.ask === 'problem') answer(problem()?.id || null); if (q?.send) send(); });
+  chrome.runtime.onMessage.addListener((q, from, answer) => { if (q?.ask === 'problem') answer((m => m && (m.label || m.id))(problem()) || null); if (q?.send) send(); });
 
   /* ---------- start ---------- */
   // The copy in localStorage is there before anything is drawn, so the original page never flashes up.

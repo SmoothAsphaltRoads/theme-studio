@@ -133,7 +133,7 @@ JST.readers = (() => {
         return {
           ...base, kind: 'problem', id: decodeURIComponent(id), title: own(h1), kicker: contest, contest, no: +(txt(src).match(/(\d+)$/)?.[1] || 0) || false,
           tags: $$('.problem-title .label', col).map(txt), editor: true, facts, diff: this.diff(num(v[4])), side, keep: [body], text: body, modal,
-          submit: tabs.find(t => /\/submit\//.test(t.href)), actions: compile ? [{ t: txt(compile), el: compile, href: '#', icon: 'prompt' }] : [], pdf: !!$('iframe.problem-pdf-web-viewer', body),
+          submit: tabs.find(t => /\/submit\//.test(t.href)), actions: compile ? [{ t: txt(compile), el: compile, href: '#', icon: 'prompt' }] : [], body, frame: $('iframe.problem-pdf-web-viewer', body), pdf: !!$('iframe.problem-pdf-web-viewer', body),
         };
       }
       const rows = /^\/problems(\/|$)/.test(path) ? $$('table tbody tr', box).map(tr => {
@@ -277,6 +277,192 @@ JST.readers = (() => {
   // task lists of the last few contests are enough
   const trim = all => Object.fromEntries(Object.entries(all || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 11));
 
-  const host = { 'cses.fi': 'cses', 'www.cses.fi': 'cses', 'oj.uz': 'ojuz', 'atcoder.jp': 'atcoder' };
-  return { cses, ojuz, atcoder, $, $$, txt, num, of: h => host[h] };
+  /* ==================== QOJ ==================== */
+  // The site runs on UOJ: Bootstrap 4, sections of a problem as tabs on one page, everything inside .uoj-content.
+  // Links often start with "//qoj.ac/", so every address goes through here first.
+  const local = a => { try { const u = new URL(a.getAttribute('href') || '', location.href); return u.host === location.host ? u.pathname + u.search + u.hash : u.href; } catch { return a.getAttribute('href') || ''; } };
+  const near = (a, extra) => link(a, { href: /^(#|javascript:|$)/.test(a.getAttribute('href') || '') ? a.getAttribute('href') || '#' : local(a), ...extra });
+  const tongues = { zh: 'zh-CN', 'zh-cn': 'zh-CN', 'zh-hans': 'zh-CN', 'zh-tw': 'zh-TW', 'zh-hant': 'zh-TW', 'pt-br': 'pt-BR' };
+  const tongueOf = s => { const l = s.toLowerCase().replace(/_/g, '-'); return tongues[l] || l; };
+  const chinese = s => (/[\u4e00-\u9fff]/.test(s) && !/[\u3040-\u30ff\uac00-\ud7a3]/.test(s) ? 'zh' : null);
+  const qoj = {
+    brand: 'QOJ', home: '/',
+    ready: () => $('.uoj-content'),
+    diff: () => null,
+    me: () => { const a = $('.nav-pills .uoj-username') || $('.nav-pills a[href*="/user/profile/"]'); return a ? own(a) || txt(a) : null; },
+    nav(path) {
+      const at = h => { const p = h.split(/[?#]/)[0]; return p.length > 1 && (path === p || path.startsWith(p + '/') || (p === '/problems' && path.startsWith('/problem/')) || (p === '/contests' && path.startsWith('/contest/')) || (p === '/submissions' && path.startsWith('/submission/'))); };
+      const entries = list => $$(':scope > li', list).map(li => {
+        const top = $(':scope > a', li), menu = $$('.dropdown-menu a', li).filter(a => txt(a));
+        return !top || !txt(top) ? null : menu.length ? { t: txt(top), menu: menu.map(a => near(a)) } : near(top, { on: at(local(top)) });
+      }).filter(Boolean);
+      const main = $('.navbar .navbar-nav'), account = $$('ul.nav-pills').find(u => !u.closest('.uoj-content'));
+      return { links: main ? entries(main) : [{ t: 'Contests', href: '/contests' }, { t: 'Problems', href: '/problems' }, { t: 'Submissions', href: '/submissions' }], user: account ? entries(account) : [] };
+    },
+    page(path, memo) {
+      const box = $('.uoj-content'), [, contest, id, said] = path.match(/^(?:\/contest\/(\d+))?\/problem\/([^/]+)(?:\/statement\/([\w-]+))?\/?$/) || [];
+      const strip = $$('ul.nav-tabs', box).find(u => !u.closest('.tab-content, .card, .modal')), pills = $$('ul.nav-pills', box).find(u => !u.closest('.tab-content, .card, .modal'));
+      const row = strip || pills, tabs = row ? $$('a.nav-link, li > a', row).filter((a, i, all) => txt(a) && all.indexOf(a) === i).map(a => near(a, { on: a.classList.contains('active') || a.parentElement.classList.contains('active') })) : [];
+      const back = contest || path.match(/^\/contest\/(\d+)/)?.[1], seen = back && memo.qojc?.[back];
+      const clock = $('#contest-countdown', box), live = !!txt(clock);
+      const named = back && ($$('.page-header small', box).map(txt).find(Boolean) || $$(`a[href$="/contest/${back}"]`, box).map(a => txt(a)).find(t => t && !/back to|返回/i.test(t)) || seen?.name);
+      const base = { tabs, keep: [box], drop: row ? [row] : [], live, crumb: back && named && path !== `/contest/${back}` ? { t: named, href: `/contest/${back}` } : null };
+
+      const head = $$('h1.page-header, .page-header h1', box).filter(h => txt(h) && !($('small', h) && !own(h)))[0], strips = strip && $('.tab-content', box);
+      if (id && head && strips) {
+        const [, mark, title] = txt(head).match(/^(#?[\w-]{1,8})\s*[.．]\s*(.+)$/) || [, '', txt(head)];
+        const pane = $(':scope > .tab-pane.active', strips) || $('#tab-statement', box), sheet = $('#tab-statement', box), here = !!sheet && pane === sheet;
+        const frame = $('iframe#statements-pdf', sheet), article = $('article.uoj-article, article', sheet), body = frame ? frame.closest('article') || frame.parentElement : article;
+        const badges = $$('.badge', box).filter(b => !strips.contains(b) && !row.contains(b) && b.compareDocumentPosition(row) & 4), facts = [], read = [], other = [];
+        for (const b of badges) {
+          const m = txt(b).match(/^(.{2,24}?)\s*[:：]\s*(.+)$/); if (!m) { other.push(b); continue; }
+          facts.push([/time|时间|時間/i.test(m[1]) ? 'Time' : /memory|空间|空間|内存/i.test(m[1]) ? 'Memory' : /points|分/i.test(m[1]) ? 'Points' : m[1], m[2]]); read.push(b);
+        }
+        const versions = $$('a[href*="/statement/"]', box).map(a => { const l = local(a).match(/\/statement\/([\w-]+)$/)?.[1]; return l && { t: txt(a), lang: tongueOf(l), href: local(a), on: l === said }; }).filter(Boolean);
+        const menu = versions.length ? $$('a[href*="/statement/"]', box)[0].closest('.dropdown, .btn-group') : null;
+        const used = $$('.alert', box).find(a => $('ul.uoj-list a[href*="/contest/"]', a)), extra = $$('a.btn', box).filter(a => !strips.contains(a) && a.compareDocumentPosition(row) & 4);
+        const tasks = seen?.tasks || [], i = tasks.findIndex(t => t.id === id), letter = !mark.startsWith('#') && /^[A-Z]\d*$/i.test(mark) ? mark : '';
+        return {
+          ...base, kind: 'problem', id, title, lang: chinese(title), code: letter ? '' : id, ghost: letter || id, letter, kicker: contest ? named || '' : '', contest: contest ? named || '' : '', facts, tags: other.map(txt), editor: true, label: '#' + id,
+          tabs, frame, body, text: here ? body : null, pdf: here && !!frame, rest: true, versions: here ? versions : [], away: !here,
+          send: { name: `#${id}. ${title}`, group: ['QOJ', contest && named].filter(Boolean).join(' - '), url: `https://qoj.ac${contest ? `/contest/${contest}` : ''}/problem/${id}` },
+          submit: here ? tabs.find(t => /#tab-submit/.test(t.href)) : null, actions: extra.map(a => near(a)),
+          side: [tasks.length && contest && { title: 'Problems', items: tasks.map(t => ({ ...t, on: t.id === id })) }, used && { title: 'Used in', items: $$('ul.uoj-list a', used).map(a => near(a)) }].filter(Boolean), lift: used ? [used] : [],
+          prev: contest && tasks[i - 1], next: contest && i >= 0 && tasks[i + 1],
+          drop: [...base.drop, head.closest('.page-header') === head || !clock || !live ? head.closest('.page-header') : head, ...$$('.page-header h1', box), ...(other.length ? [] : badges.map(b => b.parentElement).filter((p, k, all) => all.indexOf(p) === k && !more(p, badges))), ...read, ...extra, menu, used].filter(Boolean),
+        };
+      }
+
+      if (/^\/problems(\/|$)/.test(path)) {
+        const table = $$('table', box).find(t => $$('tbody a[href*="/problem/"]', t).length > 1);
+        const rows = table ? $$('tbody tr', table).map(tr => {
+          const a = $$('a[href*="/problem/"]', tr).find(x => /\/problem\/[^/]+$/.test(local(x)) && !/^#?\d+$/.test(txt(x))), pid = a && local(a).split('/').pop();
+          if (!a) return null;
+          const count = $$('a[href*="problem_id="]', tr).map(x => num(txt(x))), rate = txt($('.progress-bar', tr));
+          return { id: pid, no: pid, t: txt(a), href: local(a), tags: $$('.uoj-problem-tag', tr).map(txt), solved: count.length ? count[0] : null, stat: count.length > 1 ? `${count[0].toLocaleString('en')} of ${count[1].toLocaleString('en')}${rate ? ` · ${rate}` : ''}` : '', diff: null, state: $('td.table-success', tr) ? 'done' : '' };
+        }).filter(Boolean) : [];
+        if (rows.length) {
+          const boxes = $$('input[type="checkbox"]', box).filter(c => !table.contains(c)), pages = $$('ul.pagination', box), last = pages[pages.length - 1];
+          const holder = table.closest('.table-responsive') || table, checks = boxes.map(c => c.closest('.checkbox') || c.closest('label') || c);
+          const drop = [...base.drop, holder, ...checks, ...pages.slice(0, -1)], only = !more(box, [...drop, ...pages]);
+          const known = new Map([...(memo?.qoj?.items || []), ...rows.map(({ id: k, t, href }) => ({ id: k, t, href, sub: '#' + k }))].map(p => [p.id, p]));
+          return {
+            ...base, kind: 'list', title: txt($('h1, h2', box)) || 'Problems', kicker: new URLSearchParams(location.search).get('search') ? `Search: ${new URLSearchParams(location.search).get('search')}` : '', chapters: [{ name: '', items: rows }],
+            search: q => `/problems?search=${encodeURIComponent(q)}`, sorts: $$('thead a[href]', table).map(a => near(a)), toggles: boxes.map(c => ({ t: txt(c.closest('label')) || txt($(`label[for="${c.id}"]`, box)) || 'Show more', on: c.checked, el: c })),
+            drop, keep: only ? (last ? [last] : []) : [box], open: only, store: { qoj: { items: [...known.values()].slice(-5000) } },
+          };
+        }
+      }
+
+      const top = back && path === `/contest/${back}`, big = $$('h1, h2, h3', box).find(h => txt(h) && !h.closest('article, .card, .tab-content, table, .list-group, .modal')), word = document.title.replace(/\s+-\s+QOJ(\.ac)?$/i, '');
+      const front = big && !$$('table, article, .card, form, .list-group', box).some(e => e.compareDocumentPosition(big) & 4); // a heading further down belongs to its own section
+      const title = path === '/' ? 'QOJ' : front ? txt(big) : word.replace(/\s+-\s+(Contest|Problem)s?$/i, '') || 'QOJ', store = {};
+      if (top) { // a contest's own page is the one place that lists its problems
+        const tasks = new Map();
+        for (const a of $$(`a[href*="/contest/${back}/problem/"]`, box)) { const h = local(a), k = h.match(/\/problem\/([^/?#]+)$/)?.[1], t = txt(a), no = txt(a.closest('tr')?.cells[0]); if (k && t.length > 1 && !tasks.has(k)) tasks.set(k, { id: k, t: t.replace(/^[A-Z]\d*\.\s*/, ''), no: /^[A-Z]\d*$/.test(no) ? no : t.match(/^([A-Z]\d*)\.\s/)?.[1] || '', href: h }); }
+        if (tasks.size) store.qojc = { ...trim(memo.qojc), [back]: { at: Date.now(), name: title, tasks: [...tasks.values()] } };
+      }
+      const articles = $$('article', box), text = articles.length === 1 && !$('form, iframe', articles[0]) && txt(articles[0]) ? articles[0] : null;
+      return {
+        ...base, kind: 'sheet', title, lang: chinese(title), crumb: top ? null : base.crumb, text, codey: !!text && !!$('pre', text), wide: /submission|standings|contest|ranklist|problems|statistics|hacks|^\/$/.test(path) || $$('thead th', box).length > 6,
+        drop: [...base.drop, front && big].filter(Boolean), codes: /^\/submission\//.test(path) ? $$('pre', box).filter(x => $('code', x) || x.textContent.split('\n').length > 8).slice(0, 1) : [], language: txt(box).match(/(?:Language|语言)\s*[:：]\s*(\S+)/)?.[1] || language(box), store: Object.keys(store).length ? store : null,
+      };
+    },
+    // A heading right before the block. UOJ writes "input" and "output" under "样例一"; others write "Sample Input 1".
+    // "输入格式" and "Input Format" describe the input and are no samples.
+    samples: root => $$('pre', root).flatMap(pre => {
+      const label = pre.previousElementSibling, t = label && /^(H\d|P|STRONG|B)$/.test(label.tagName) ? txt(label).replace(/[【】\[\]]/g, '') : '';
+      const m = /格式|format/i.test(t) ? null : t.match(/^(?:(?:sample|example|standard|[样樣]例|示例|例子)\s*[#＃]?\s*[\d一二三四五六七八九十]*\s*)?(?:(input|stdin|[输輸]入)|output|stdout|[输輸]出)\s*(?:sample|example|data|[样樣]例|示例|例子|数据|數據)?\s*[#＃]?\s*[\d一二三四五六七八九十]*\s*[:：]?$/i);
+      return m ? [{ kind: m[1] ? 'in' : 'out', label, pre }] : [];
+    }),
+  };
+
+  /* ==================== DMOJ ==================== */
+  const dmoj = {
+    brand: 'DMOJ', home: '/',
+    ready: () => $('#navigation') && $('main#content'), // the admin pages and bare statements have only one of them
+    // DMOJ gives every problem points for its difficulty, from 1 to about 50. In a contest they mean something else.
+    diff: p => (p == null || $('#contest-info') ? null : p <= 5 ? 'easy' : p <= 12 ? 'medium' : 'hard'),
+    me: () => { const a = $('#user-links > ul > li > a'); return a ? txt($('b', a)) || txt(a) : null; },
+    nav(path) {
+      const on = a => { const p = (a.getAttribute('href') || '').split(/[?#]/)[0]; return a.classList.contains('active') || (p.length > 1 && path.startsWith(p)); };
+      const name = a => own(a) || txt(a), links = $$('#nav-list > li:not(.home-nav-element)').map(li => {
+        const a = $(':scope > a', li); if (!a || !name(a)) return null;
+        const under = $$(':scope > ul a', li).filter(name); // menus inside menus become one list
+        return under.length ? { t: name(a), menu: [a, ...under].map(x => ({ ...link(x), t: name(x), on: on(x) })) } : { ...link(a), t: name(a), on: li.matches('.home-menu-item') ? path === '/' : on(a) };
+      }).filter(Boolean);
+      const mine = $('#user-links > ul > li');
+      const user = mine ? [{ t: dmoj.me(), menu: [{ ...link($(':scope > a', mine)), t: 'Profile' }, ...$$(':scope > ul a', mine).map(a => link(a)), ...$$(':scope > ul button', mine).map(b => ({ t: txt(b), href: '#', el: b }))] }] : $$('#user-links a').map(a => link(a));
+      return { links, user };
+    },
+    page(path, memo) {
+      const box = $('main#content'), strip = $$(':scope .tabs', box).find(t => t.id !== 'mobile' && !t.closest('#content-body')) || null, head = $('.problem-title', box) || strip || $(':scope > h2', box);
+      const title = txt($('h2', head) || (head?.matches('h2') ? head : null)) || document.title.replace(/ - DMOJ.*$/, ''), clock = $('#contest-time-remaining');
+      const tabs = $$('ul > li.tab', strip).filter(li => txt(li)).map(li => { const a = $('a', li); return a ? link(a, { on: li.classList.contains('active') }) : { t: txt(li), href: '#', el: li, on: li.classList.contains('active') }; });
+      const forms = $$('form', strip).map(f => { const b = $('input[type="submit"], button', f); return b && !b.disabled ? { t: b.value || txt(b), href: '#', el: b } : null; }).filter(Boolean); // join, leave, spectate
+      const rule = $(':scope > hr', box), base = { title, lang: chinese(title), tabs, actions: forms, live: !!clock, keep: [box], drop: [head, rule].filter(Boolean) };
+
+      const [, id] = path.match(/^\/problem\/([^/]+)\/?$/) || [], sheet = $('#content-left > .content-description', box), info = $('#content-right .info-float', box);
+      if (id && sheet && info) {
+        const entries = $$('.problem-info-entry', info), said = e => txt($('.pi-value', e)), called = e => txt($('.pi-name', e)).replace(/\s*[:：]$/, '');
+        const extra = e => $$('.lang-limit', e.nextElementSibling?.matches('.problem-lang-limits') ? e.nextElementSibling : null).map(l => [txt($('.lang-name', l)), txt(l.lastElementChild)]);
+        const [worth, time, memory] = entries, points = num(said(worth || info)), facts = entries.slice(0, 3).map((e, i) => [['Points', 'Time', 'Memory'][i], said(e)]);
+        const submit = $('a.button', info), links = $$('a[href]', info).filter(a => a !== submit && !a.closest('.problem-info-entry, #allowed-langs, #problem-types, #available-judges') && txt(a));
+        const is = (a, r) => r.test(a.getAttribute('href')), section = links.filter(a => is(a, /\/(submissions|rank|editorial)\b/));
+        const solved = $('a .title-state', head), left = $('.submissions-left', info);
+        const about = [
+          ...entries.slice(3).map(e => ({ t: called(e), links: $$('a', e).map(a => link(a)), text: said(e) })),
+          ...[[time, 'Time by language'], [memory, 'Memory by language']].map(([e, t]) => ({ t, rows: e ? extra(e) : [] })).filter(x => x.rows.length),
+          // the types give away how to solve it, so they stay out of sight, and out of this copy, until somebody asks
+          ...['#problem-types', '#allowed-langs', '#available-judges'].map(s => $(s, info)).filter(Boolean).map(e => ({ t: txt($('.toggle, .pi-name', e)).replace(/\s*[:：]$/, ''), shut: () => txt($('.toggled, .pi-value', e)) })),
+        ];
+        const pdf = $('a.view-pdf', head);
+        return {
+          ...base, kind: 'problem', id, facts, diff: dmoj.diff(points), ghost: points ? String(points) : '', state: solved ? (solved.matches('.solved-problem-color') ? 'done' : 'tried') : '',
+          tags: [solved && { ...link(solved.closest('a')), t: solved.matches('.solved-problem-color') ? 'Solved' : 'Attempted' }, left && txt(left), ...$$('.organization-tag a', head).map(a => link(a))].filter(Boolean),
+          tabs: [{ t: 'Statement', href: path, on: true }, ...section.map(a => link(a))], submit: submit?.hasAttribute('href') ? link(submit) : null,
+          actions: pdf ? [{ ...link(pdf), t: 'PDF', title: txt(pdf) }] : [], rest: true, body: sheet,
+          side: [{ title: 'About', about, items: links.filter(a => !section.includes(a)).map(a => link(a)), stays: true }],
+          drop: [...base.drop, $('#content-right', box)],
+        };
+      }
+
+      const table = $('#problem-table', box);
+      if (table && /^\/problems\/?/.test(path)) {
+        const cell = (tr, k) => { const i = $$('thead th', table).findIndex(t => t.classList.contains(k)); return i < 0 ? null : tr.cells[i]; };
+        const rows = $$('tbody tr', table).map(tr => {
+          const a = $('td.problem a', tr); if (!a) return null;
+          const worth = txt($('td.p', tr)), rate = txt($('td.ac-rate', tr)), people = txt($('td.users', tr)), mark = $('td[solved]', tr)?.getAttribute('solved'), note = $('a[href$="/editorial"]', tr);
+          return { id: a.getAttribute('href').split('/')[2], no: worth, t: txt(a), href: a.getAttribute('href'), sub: txt(cell(tr, 'category')), tags: [...$$('.type-tag', tr).map(txt), note && 'Editorial'].filter(Boolean), stat: [people && `${people} solved`, rate].filter(Boolean).join(' · '), statTitle: 'People who solved it, and the accepted share of all submissions', diff: dmoj.diff(num(worth)), state: { 1: 'done', 0: 'tried' }[mark] || '' };
+        }).filter(Boolean);
+        if (rows.length) {
+          const filter = $('#filter-form', box), panel = filter?.closest('.sidebox') || filter, hot = $$('.hot-problem-link', box), pages = $$('ul.pagination', box), last = pages[pages.length - 1];
+          const holder = table.closest('.h-scrollable-table') || table, known = new Map([...(memo?.dmoj?.items || []), ...rows.map(({ id: k, t, href, sub }) => ({ id: k, t, href, sub }))].map(p => [p.id, p]));
+          const said = { solved: 'Solved', editorial: 'Editorial' }, asked = new URLSearchParams(location.search).get('search');
+          return {
+            ...base, kind: 'list', kicker: asked ? `Search: ${asked}` : '', chapters: [{ name: '', items: rows }],
+            search: q => `/problems/?search=${encodeURIComponent(q)}`, sorts: $$('thead a[href]', table).map(a => { const k = a.closest('th').className, arrow = txt(a).match(/[▴▾▲▼↑↓]/)?.[0]; return link(a, { t: said[k] ? said[k] + (arrow ? ' ' + arrow : '') : txt(a), on: !!arrow }); }),
+            side: [hot.length && { title: 'Hot problems', items: hot.map(a => link(a)) }].filter(Boolean),
+            keep: [panel, last].filter(Boolean), open: true, lead: !!panel, drop: [...base.drop, holder, ...pages.slice(0, -1)],
+            store: { dmoj: { items: [...known.values()].slice(-5000) } },
+          };
+        }
+      }
+
+      const sub = $('.submission-info', box), source = $('.source-code', box);
+      return {
+        ...base, kind: 'sheet', kicker: sub ? [...($('.submission-date', sub) || sub).childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' · ') : '', wide: path === '/' || /^\/(submissions?|src|contests?|users|user|posts|runtimes|status|stats|organizations?|tickets?|problem\/[^/]+\/(rank|submissions))\b/.test(path) || $$('thead th', box).length > 6,
+        drop: [...base.drop, sub].filter(Boolean), codes: /^\/src\//.test(path) && source ? $$('pre', source).slice(0, 1) : [], language: txt($('.submission-date > span', sub)),
+      };
+    },
+    // An h4 before the block, with the site's own Copy button in between
+    samples: root => $$('pre', root).flatMap(pre => {
+      let label = pre.previousElementSibling; if (label?.matches('.copy-clipboard')) label = label.previousElementSibling;
+      const m = label && /^H\d$/.test(label.tagName) && !/format|spec/i.test(txt(label)) ? txt(label).match(/^(?:sample|example|exemple)?s?\s*(?:(output|sortie)|(input|entrée))\b/i) : null;
+      return m ? [{ kind: m[1] ? 'out' : 'in', label, pre }] : [];
+    }),
+  };
+
+  const host = { 'cses.fi': 'cses', 'www.cses.fi': 'cses', 'oj.uz': 'ojuz', 'atcoder.jp': 'atcoder', 'qoj.ac': 'qoj', 'www.qoj.ac': 'qoj', 'dmoj.ca': 'dmoj', 'www.dmoj.ca': 'dmoj' };
+  return { cses, ojuz, atcoder, qoj, dmoj, $, $$, txt, num, of: h => host[h] };
 })();
