@@ -35,7 +35,8 @@ JST.text = (() => {
 .prose img{max-width:100%;height:auto}
 .prose .katex{font-size:1.08em}.prose .katex-display{margin:.7em 0 1em;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .prose .katex-mathml{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.c{text-align:center}
+.c{text-align:center}.mj{white-space:nowrap}.mj svg{max-width:none;fill:currentColor}
+${Array.from({ length: 24 }, (_, i) => `[data-jst-hue="${i * 15}"]{color:oklch(var(--tone) ${i * 15})!important}`).join('')}
 .m{font-family:${MATHS};font-size:1.12em;line-height:1}.m i{font-family:KaTeX_Math,${MATHS};font-style:italic}.m .k{font-family:KaTeX_Caligraphic,${MATHS};font-style:normal}
 .m.short{white-space:nowrap}
 .prose :is(sup,sub){font-size:.72em;line-height:0}.prose code :is(sup,sub){font-size:.8em}
@@ -125,7 +126,7 @@ figure.l{float:left;max-width:46%;margin:.4em 1.6em .8em 0}figure.r{float:right;
     }, []);
     return draw(list);
   }
-  const tongue = s => (/[\uac00-\ud7a3]/.test(s) ? 'ko' : /[\u3040-\u30ff]/.test(s) ? 'ja' : /[\u0400-\u04ff]{3}/.test(s) ? 'ru' : 'en');
+  const tongue = s => ((s.match(/[\u4e00-\u9fff]/g) || []).length * 5 > s.length && !/[\u3040-\u30ff\uac00-\ud7a3]/.test(s) ? 'zh' : /[\uac00-\ud7a3]/.test(s) ? 'ko' : /[\u3040-\u30ff]/.test(s) ? 'ja' : /[\u0400-\u04ff]{3}/.test(s) ? 'ru' : 'en');
   function fromPdf(d, act) {
     const root = h('article.prose', {}, blocks(d.blocks, d.pics, act));
     root.lang = tongue(root.textContent.slice(0, 6000)); // picks the right Korean or Japanese font
@@ -137,10 +138,26 @@ figure.l{float:left;max-width:46%;margin:.4em 1.6em .8em 0}figure.r{float:right;
   const codeOf = pre => { const lines = $$('ol.linenums > li', pre); return (lines.length ? lines.map(l => l.textContent.replace(/\n$/, '')).join('\n') : pre.textContent).replace(/\u00a0/g, ' ').replace(/^\n+|\s+$/g, ''); };
   const isCode = pre => pre.matches('.prettyprint, [data-ace-mode], [class*="lang"], .source') || !!$('code[class*="lang"], code.hljs', pre);
 
+  // MathJax 2 on QOJ: each formula is a drawing followed by a script with its TeX. The drawing takes its letters from
+  // one place in the page, which a shadow root cannot reach, so the copy gets the outlines themselves.
+  const drawn = s => { const e = s.previousElementSibling; return !!e && e.matches('[class*="MathJax"]:not(.MathJax_Preview, .MathJax_SVG_Processing, .MathJax_Processing)') && !$('.MathJax_SVG_Processing, .MathJax_Processing', e); };
+  function maths(box) {
+    for (const s of $$('script[type^="math/tex"]', box)) {
+      const tex = s.textContent.trim(), wide = /display/.test(s.type), was = drawn(s) ? s.previousElementSibling : null, svg = was && $('svg', was);
+      if (svg) for (const u of $$('use', svg)) {
+        const id = (u.getAttribute('href') || u.getAttribute('xlink:href') || u.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '').slice(1), from = id && document.getElementById(id); if (!from) continue;
+        const g = h('g', { transform: [u.getAttribute('transform'), (u.getAttribute('x') || u.getAttribute('y')) && `translate(${u.getAttribute('x') || 0},${u.getAttribute('y') || 0})`].filter(Boolean).join(' ') || null }), copy = from.cloneNode(true); copy.removeAttribute('id'); g.append(copy); u.replaceWith(g);
+      }
+      if (was?.previousElementSibling?.matches('.MathJax_Preview')) was.previousElementSibling.remove(); else if (s.previousElementSibling?.matches('.MathJax_Preview')) s.previousElementSibling.remove();
+      was?.remove(); s.replaceWith(svg ? h(wide ? 'div.mj.katex-display.c' : 'span.mj', { 'data-tex': tex }, svg) : document.createTextNode(wide ? `$$${tex}$$` : `$${tex}$`));
+    }
+  }
+
   function copyOf(node, reader, act) {
     const from = $(':scope > .lang > .lang-en', node) || $(':scope > .lang > .lang-ja', node) || node, root = h('article.prose'), box = from.cloneNode(true);
+    maths(box);
     for (const e of $$('script, style, link, noscript, .btn-copy, .div-btn-copy, .source-code-for-copy, [id^="for_copy"], .toc-btn', box)) e.remove();
-    for (const e of [box, ...$$('*', box)]) { for (const a of [...e.attributes]) if (/^(id|on.*|data-jst.*|slot|data-toggle|data-target)$/.test(a.name)) e.removeAttribute(a.name); }
+    for (const e of [box, ...$$('*', box)]) { for (const a of [...e.attributes]) if (/^(id|on.*|data-jst(?!-hue).*|slot|data-toggle|data-target)$/.test(a.name)) e.removeAttribute(a.name); }
     // samples: pairs side by side, with whatever explanation follows them
     const found = reader.samples(box);
     found.forEach((s, i) => {
@@ -170,7 +187,7 @@ figure.l{float:left;max-width:46%;margin:.4em 1.6em .8em 0}figure.r{float:right;
 
   /* ---------- as Markdown ---------- */
   function markdown(root, title) {
-    const tex = e => $('annotation[encoding="application/x-tex"]', e)?.textContent.trim();
+    const tex = e => e.dataset?.tex ?? $('annotation[encoding="application/x-tex"]', e)?.textContent.trim();
     const maths = e => { // our own formulas, from PDFs
       const parts = n => [...n.childNodes].map(c => { if (c.nodeType === 3) return c.data.replace(/≤/g, '\\le ').replace(/≥/g, '\\ge ').replace(/≠/g, '\\ne ').replace(/×/g, '\\times ').replace(/⋅|·/g, '\\cdot ').replace(/−/g, '-').replace(/…/g, '\\ldots ').replace(/⋯/g, '\\cdots ').replace(/∈/g, '\\in ').replace(/[{}]/g, '\\$&').replace(/\u2009|\u202f/g, ' '); const t = parts(c); return c.matches('sub') ? `_{${t}}` : c.matches('sup') ? `^{${t}}` : c.matches('.frac') ? `\\frac{${parts(c.firstChild)}}{${parts(c.lastChild)}}` : c.matches('.root') ? `{${t}}` : t; }).join('');
       const s = parts(e).replace(/\s+/g, ' ').trim(); // LaTeX drops plain spaces, so the ones that separate things are written out
@@ -179,7 +196,7 @@ figure.l{float:left;max-width:46%;margin:.4em 1.6em .8em 0}figure.r{float:right;
     const line = n => [...n.childNodes].map(c => {
       if (c.nodeType === 3) return c.data.replace(/\s+/g, ' ');
       if (c.nodeType !== 1 || c.matches('button, .chip, .by, script, style') || getHidden(c)) return '';
-      if (c.matches('.katex, var') && tex(c)) return `$${tex(c)}$`;
+      if (c.matches('.katex, var, .mj') && tex(c)) return `$${tex(c)}$`;
       if (c.matches('.m')) return `$${maths(c)}$`;
       if (c.matches('var')) return `$${c.textContent.trim()}$`;
       if (c.matches('code, kbd, samp')) return c.textContent.trim() ? '`' + c.textContent + '`' : '';
@@ -222,5 +239,5 @@ figure.l{float:left;max-width:46%;margin:.4em 1.6em .8em 0}figure.r{float:right;
   function suit(root, cfg) { const set = (k, v) => (v ? root.setAttribute(k, v === true ? '' : v) : root.removeAttribute(k)); set('data-theme', cfg.theme); set('data-sitefont', cfg.siteFont); set('data-still', cfg.still);
     const first = $$(':scope > p:not(.by)', root)[0], text = first?.textContent.trim() || ''; first?.classList.toggle('cap', /^\p{L}/u.test(text) && text.length > (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text) ? 50 : 110)); }
 
-  return { css, wait, fromPdf, copyOf, codeOf, isCode, katex, markdown, suit, tongue, copier };
+  return { css, wait, fromPdf, copyOf, codeOf, isCode, katex, drawn, markdown, suit, tongue, copier };
 })();

@@ -1,12 +1,15 @@
-// oj.uz keeps most statements as PDF files. This gets one as text: the file goes to a hidden frame of the
+// oj.uz keeps most statements as PDF files, and QOJ many. This gets one as text: the file goes to a hidden frame of the
 // extension (pdf/frame.js), which answers with headings, paragraphs, tables, samples and pictures.
 JST.pdf = (() => {
   const { h } = JST, VERSION = 2; // raise it when the converter gets better, so old results are read again
 
-  // The viewer on the page gets the file's address in its own address
+  // oj.uz: a viewer that gets the file's address in its own address. QOJ: a frame with the file itself.
   function source(viewer) {
-    try { const file = new URL(viewer.src, location).searchParams.get('file'), url = file && new URL(file, location); return url && /(^|\.)oj\.uz$/.test(url.hostname) ? url.href : null; } catch { return null; }
+    try { const at = new URL(viewer.getAttribute('src'), location), file = at.searchParams.get('file'), url = viewer.id === 'statements-pdf' ? at : file && new URL(file, location); return url && /(^|\.)oj\.uz$|^(www\.)?qoj\.ac$/.test(url.hostname) ? url.href : null; } catch { return null; }
   }
+
+  // One problem on QOJ can have a file per language, and another one inside a contest
+  const key = (m, url) => (m.frame?.id === 'statements-pdf' ? ['qoj', m.id, ...[...new URL(url).searchParams].filter(([k]) => !/^(type|id)$/.test(k)).map(([, v]) => v)].join('-') : m.id);
 
   function convert(pdf, title, place) {
     return new Promise((done, fail) => {
@@ -34,5 +37,5 @@ JST.pdf = (() => {
   }
   const busy = new Map(); // the page and the cph-ng button may ask for the same file at once
   const read = (id, ...rest) => { if (!busy.has(id)) busy.set(id, get(id, ...rest).finally(() => busy.delete(id))); return busy.get(id); };
-  return { source, read };
+  return { source, key, read };
 })();

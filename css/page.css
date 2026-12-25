@@ -132,18 +132,18 @@ html[data-jst-mode="dark"][data-jst-pdf="on"] :is(.problem-pdf-web-viewer, .prob
 html[data-jst-mode="dark"] :is(#task-statement, .md, #statement, #contest-statement) img { background: #fff; border-radius: 6px; padding: 4px; }
 
 /* ---------- statements ---------- */
-html[data-jst] :is(#task-statement, .md, #statement) { font-family: var(--j-read) !important; font-size: var(--j-size) !important; line-height: 1.75 !important; color: var(--j-text); }
-html[data-jst] body :is(#task-statement, .md, #statement) :is(p, li, dd, dt) { font-family: var(--j-read); font-size: inherit; line-height: inherit; }
-html[data-jst][data-jst-sitefont] body :is(#task-statement, .md, #statement), html[data-jst][data-jst-sitefont] body :is(#task-statement, .md, #statement) :is(p, li, dd, dt) { font-family: inherit !important; }
-html[data-jst] body :is(#task-statement, .md, #statement) :is(h1, h2, h3, h4) { font-size: 1.16em; line-height: 1.35; font-weight: 700; margin: 1.35em 0 .45em; padding: 0; border: 0; color: var(--j-text); text-align: left; }
-html[data-jst] body :is(#task-statement, .md, #statement) :is(p, pre, table, blockquote) { margin: 0 0 1em; }
-html[data-jst] body :is(#task-statement, .md, #statement) :is(section, .part, .io-style, .katex-display) { margin-top: 0; margin-bottom: 0; }
-html[data-jst] body :is(#task-statement, .md, #statement) .katex-display { margin: .7em 0 1em; }
-html[data-jst] body :is(#task-statement, .md, #statement) > :is(h1, h2, h3, h4):first-child { margin-top: 0; }
-html[data-jst] :is(#task-statement, .md, #statement) :is(ul, ol) { padding-left: 1.4em; margin: 0 0 1em; }
-html[data-jst] :is(#task-statement, .md, #statement) li { margin: 0 0 .25em; }
-html[data-jst] :is(#task-statement, .md, #statement) li::marker { color: var(--j-link); }
-html[data-jst] :is(#task-statement, .md, #statement) .katex { font-size: 1.08em; }
+html[data-jst] :is(#task-statement, .md, #statement, .uoj-article) { font-family: var(--j-read) !important; font-size: var(--j-size) !important; line-height: 1.75 !important; color: var(--j-text); }
+html[data-jst] body :is(#task-statement, .md, #statement, .uoj-article) :is(p, li, dd, dt) { font-family: var(--j-read); font-size: inherit; line-height: inherit; }
+html[data-jst][data-jst-sitefont] body :is(#task-statement, .md, #statement, .uoj-article), html[data-jst][data-jst-sitefont] body :is(#task-statement, .md, #statement, .uoj-article) :is(p, li, dd, dt) { font-family: inherit !important; }
+html[data-jst] body :is(#task-statement, .md, #statement, .uoj-article) :is(h1, h2, h3, h4) { font-size: 1.16em; line-height: 1.35; font-weight: 700; margin: 1.35em 0 .45em; padding: 0; border: 0; color: var(--j-text); text-align: left; }
+html[data-jst] body :is(#task-statement, .md, #statement, .uoj-article) :is(p, pre, table, blockquote) { margin: 0 0 1em; }
+html[data-jst] body :is(#task-statement, .md, #statement, .uoj-article) :is(section, .part, .io-style, .katex-display) { margin-top: 0; margin-bottom: 0; }
+html[data-jst] body :is(#task-statement, .md, #statement, .uoj-article) .katex-display { margin: .7em 0 1em; }
+html[data-jst] body :is(#task-statement, .md, #statement, .uoj-article) > :is(h1, h2, h3, h4):first-child { margin-top: 0; }
+html[data-jst] :is(#task-statement, .md, #statement, .uoj-article) :is(ul, ol) { padding-left: 1.4em; margin: 0 0 1em; }
+html[data-jst] :is(#task-statement, .md, #statement, .uoj-article) li { margin: 0 0 .25em; }
+html[data-jst] :is(#task-statement, .md, #statement, .uoj-article) li::marker { color: var(--j-link); }
+html[data-jst] :is(#task-statement, .md, #statement, .uoj-article) .katex { font-size: 1.08em; }
 html[data-jst] #task-statement hr { display: none; }
 /* the newspaper opens its story with a drop cap */
 /* the paragraph holds its own big letter, so a one-line opening does not push the next one aside */
@@ -152,16 +152,16 @@ html[data-jst="news"] body :is(.md[data-jst-keep] > p:first-child, #statement > 
 
 /* samples sit side by side: labels in one row, blocks in the next */
 @media (min-width: 760px) {
-  html[data-jst] .md:has(> [data-jst-io]), html[data-jst] #statement :has(> [data-jst-io]),
+  html[data-jst] :is(.md, .uoj-article):has(> [data-jst-io]), html[data-jst] #statement :has(> [data-jst-io]),
   html[data-jst] #task-statement .lang > span[style*="display"]:not([style*="none"]) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; grid-auto-flow: dense; align-items: start; }
-  html[data-jst] .md:has(> [data-jst-io]) > *, html[data-jst] #statement :has(> [data-jst-io]) > *,
+  html[data-jst] :is(.md, .uoj-article):has(> [data-jst-io]) > *, html[data-jst] #statement :has(> [data-jst-io]) > *,
   html[data-jst] #task-statement .lang > span > *, html[data-jst] [data-jst-part] > * { grid-column: 1 / -1; min-width: 0; }
   html[data-jst] #task-statement .lang > span[style*="display"]:not([style*="none"]) [data-jst-part] { display: contents; }
   html[data-jst] [data-jst-io^="in"] { grid-column: 1 !important; }
   html[data-jst] [data-jst-io^="out"] { grid-column: 2 !important; }
   html[data-jst] pre[data-jst-io] { height: 100%; }
 }
-html[data-jst] body :is(p, h1, h2, h3, h4)[data-jst-io] { font: 650 14px/1.4 var(--j-font) !important; color: var(--j-muted); margin: 1.2em 0 .5em !important; min-height: 30px; }
+html[data-jst] body :is(p, h1, h2, h3, h4, h5, h6, strong)[data-jst-io] { font: 650 14px/1.4 var(--j-font) !important; color: var(--j-muted); margin: 1.2em 0 .5em !important; min-height: 30px; }
 html[data-jst] body pre[data-jst-io] { margin: 0 !important; box-sizing: border-box; overflow-x: auto; }
 html[data-jst] [data-jst-part] > pre + p { margin-top: 1em; }
 
@@ -282,6 +282,142 @@ html[data-jst-site="atcoder"] .user-admin { color: var(--r-admin) !important; }
 html[data-jst] [data-jst-ink="low"], html[data-jst-mode="dark"] [data-jst-ink="dark"] { background: #fff; padding: 0 6px; border-radius: 4px; }
 html[data-jst] [data-jst-ink="mid"], html[data-jst-mode="light"] [data-jst-ink="light"] { background: #000; padding: 0 6px; border-radius: 4px; }
 html[data-jst-site="atcoder"] .black { color: var(--j-text) !important; }
+
+/* ==================== QOJ: Bootstrap 4 on UOJ ==================== */
+/* Statements and titles are often Chinese, and the themes' own fonts only know a few characters that Japanese
+   shares. So here each theme's Latin font is followed by a full Chinese one of the same kind. */
+html[data-jst-site="qoj"] {
+  --zh-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
+  --zh-serif: "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", "WenQuanYi Zen Hei", serif;
+  --j-font: "JST Text", var(--zh-sans);
+}
+html[data-jst-site="qoj"]:is([data-jst="woodblock"], [data-jst="news"]) { --j-read: "JST Book", Georgia, var(--zh-serif); }
+html[data-jst-site="qoj"][data-jst="anime"] { --j-head: "JST Film", var(--zh-serif); }
+html[data-jst-site="qoj"][data-jst="woodblock"] { --j-head: "JST Antique", "Kaiti SC", "STKaiti", "KaiTi", var(--zh-serif); }
+html[data-jst-site="qoj"][data-jst="manga"] { --j-head: "JST Comic", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", var(--zh-sans); }
+html[data-jst-site="qoj"][data-jst="arcade"] { --j-head: "JST Arcade", var(--zh-sans); --j-ui: "JST Pixel", var(--zh-sans); }
+html[data-jst-site="qoj"][data-jst="news"] { --j-head: "JST Headline", var(--zh-serif); }
+html[data-jst-site="qoj"][data-jst="race"] { --j-head: "JST Race", var(--zh-sans); }
+html[data-jst-site="qoj"][data-jst="blueprint"] { --j-mono: "JST Mono", Consolas, Menlo, var(--zh-sans); --j-head: var(--j-mono); }
+html[data-jst-site="qoj"]:is([data-jst="midnight"], [data-jst="daylight"]) { --j-head: "JST Grotesk", "JST Text", var(--zh-sans); }
+
+/* colours that scripts give to names and scores: the hue stays, the shade follows the theme (src/hue.js) */
+html[data-jst][data-jst-mode="dark"] { --tone: .83 .12; }
+html[data-jst="blueprint"] { --tone: .87 .1 !important; }
+html[data-jst][data-jst-mode="light"] { --tone: .42 .13; }
+html[data-jst] body [data-jst-hue="ink"] { color: var(--j-text) !important; }
+html[data-jst] body [data-jst-hue="grey"] { color: var(--j-muted) !important; }
+html[data-jst] body [data-jst-hue="0"] { color: oklch(var(--tone) 0) !important; }
+html[data-jst] body [data-jst-hue="15"] { color: oklch(var(--tone) 15) !important; }
+html[data-jst] body [data-jst-hue="30"] { color: oklch(var(--tone) 30) !important; }
+html[data-jst] body [data-jst-hue="45"] { color: oklch(var(--tone) 45) !important; }
+html[data-jst] body [data-jst-hue="60"] { color: oklch(var(--tone) 60) !important; }
+html[data-jst] body [data-jst-hue="75"] { color: oklch(var(--tone) 75) !important; }
+html[data-jst] body [data-jst-hue="90"] { color: oklch(var(--tone) 90) !important; }
+html[data-jst] body [data-jst-hue="105"] { color: oklch(var(--tone) 105) !important; }
+html[data-jst] body [data-jst-hue="120"] { color: oklch(var(--tone) 120) !important; }
+html[data-jst] body [data-jst-hue="135"] { color: oklch(var(--tone) 135) !important; }
+html[data-jst] body [data-jst-hue="150"] { color: oklch(var(--tone) 150) !important; }
+html[data-jst] body [data-jst-hue="165"] { color: oklch(var(--tone) 165) !important; }
+html[data-jst] body [data-jst-hue="180"] { color: oklch(var(--tone) 180) !important; }
+html[data-jst] body [data-jst-hue="195"] { color: oklch(var(--tone) 195) !important; }
+html[data-jst] body [data-jst-hue="210"] { color: oklch(var(--tone) 210) !important; }
+html[data-jst] body [data-jst-hue="225"] { color: oklch(var(--tone) 225) !important; }
+html[data-jst] body [data-jst-hue="240"] { color: oklch(var(--tone) 240) !important; }
+html[data-jst] body [data-jst-hue="255"] { color: oklch(var(--tone) 255) !important; }
+html[data-jst] body [data-jst-hue="270"] { color: oklch(var(--tone) 270) !important; }
+html[data-jst] body [data-jst-hue="285"] { color: oklch(var(--tone) 285) !important; }
+html[data-jst] body [data-jst-hue="300"] { color: oklch(var(--tone) 300) !important; }
+html[data-jst] body [data-jst-hue="315"] { color: oklch(var(--tone) 315) !important; }
+html[data-jst] body [data-jst-hue="330"] { color: oklch(var(--tone) 330) !important; }
+html[data-jst] body [data-jst-hue="345"] { color: oklch(var(--tone) 345) !important; }
+
+html[data-jst-site="qoj"] [data-jst-read] { display: none !important; } /* the text of the PDF is shown instead */
+html[data-jst-site="qoj"] .uoj-content { min-height: 0; }
+html[data-jst-site="qoj"] .uoj-content[data-jst-keep] > :last-child, html[data-jst-site="qoj"] .tab-pane > :last-child { margin-bottom: 0; }
+html[data-jst-site="qoj"] #statements-pdf { display: block; width: 100% !important; height: calc(100vh - 110px) !important; min-height: 620px; border: 0 !important; }
+html[data-jst-site="qoj"][data-jst-mode="dark"][data-jst-pdf="on"] #statements-pdf { filter: invert(.9) hue-rotate(180deg); }
+html[data-jst-site="qoj"][data-jst-mode="dark"] .uoj-article img { background: #fff; border-radius: 6px; padding: 4px; }
+html[data-jst-site="qoj"] :is(article, .markdown-editor-out) p { text-indent: 0; word-break: normal; overflow-wrap: break-word; }
+html[data-jst-site="qoj"] body .uoj-article :is(h5, h6) { font: 700 1em/1.4 var(--j-head); margin: 1.2em 0 .4em; }
+html[data-jst-site="qoj"] .MathJax_SVG_Display { overflow: auto hidden; padding: 2px 0; }
+html[data-jst-site="qoj"] .uoj-article .MathJax_SVG { max-width: 100%; }
+html[data-jst-site="qoj"] .uoj-content { font-size: 15px; }
+html[data-jst-site="qoj"] .uoj-content :is(h1, h2, h3, h4):not(.uoj-article *, .card-title, .list-group-item *) { font-size: 24px; font-weight: 700; line-height: 1.3; margin: 34px 0 14px; padding: 0; border: 0; color: var(--j-text); }
+html[data-jst-site="qoj"] .uoj-content > :is(h1, h2, h3, h4):first-child { margin-top: 0; }
+
+/* tables: a clean ledger instead of a grid of boxes */
+html[data-jst-site="qoj"] .table { width: 100%; margin: 0 0 18px; color: var(--j-text) !important; }
+html[data-jst-site="qoj"] .table :is(td, th) { border: 0 !important; border-bottom: 1px solid color-mix(in srgb, var(--j-line) 60%, transparent) !important; padding: 11px 12px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+html[data-jst-site="qoj"] .table thead th { border-bottom: 2px solid var(--j-line) !important; white-space: nowrap; }
+html[data-jst-site="qoj"] .table thead th a { color: inherit; text-decoration: underline; }
+html[data-jst-site="qoj"] .table tbody > tr:last-child > td { border-bottom: 0 !important; }
+html[data-jst-site="qoj"] .table a:not(:hover) { text-decoration: none; }
+html[data-jst-site="qoj"] .table small { color: var(--j-muted); font-size: 13px; }
+html[data-jst-site="qoj"] .table td.table-success { box-shadow: inset 4px 0 0 var(--j-ok); }
+html[data-jst-site="qoj"] .table tr.warning > td { background-color: color-mix(in srgb, var(--j-warn) 12%, transparent) !important; }
+html[data-jst-site="qoj"] .table-responsive { border: 0; }
+html[data-jst-site="qoj"] #standings-table :is(td, th) { padding: 9px 8px; line-height: 1.35; }
+html[data-jst-site="qoj"] #standings-table td + td + td div + div { font-size: 13px; opacity: .85; }
+html[data-jst-site="qoj"] #standings-table tr > :is(td, th):nth-child(2) { position: sticky; left: 0; background: var(--j-solid) !important; z-index: 1; }
+html[data-jst-site="qoj"] a.uoj-score, html[data-jst-site="qoj"] .uoj-status { font-weight: 700; font-size: 16px; }
+html[data-jst-site="qoj"] .uoj-username sup { font-size: .6em; }
+
+/* boxes, forms, menus */
+html[data-jst-site="qoj"] :is(.card, .list-group-item, .jumbotron) { background: var(--j-raised) !important; color: var(--j-text) !important; border: 1px solid var(--j-line) !important; border-radius: calc(var(--j-radius) * .7) !important; }
+html[data-jst-site="qoj"] .list-group { gap: 8px; }
+html[data-jst-site="qoj"] .card { overflow: clip; }
+html[data-jst-site="qoj"] .card > :is(.card-header, .card-footer) { background: transparent !important; color: var(--j-text) !important; border-color: var(--j-line) !important; }
+html[data-jst-site="qoj"] .card-title { margin: 0; font-size: 18px; font-weight: 700; color: inherit; }
+html[data-jst-site="qoj"] [class*="card-uoj-"] { border-left-width: 6px !important; border-left-color: var(--mood) !important; --mood: var(--j-bad); }
+html[data-jst-site="qoj"] .card-uoj-accepted { --mood: var(--j-ok); }
+html[data-jst-site="qoj"] .card-uoj-tle { --mood: var(--j-info); }
+html[data-jst-site="qoj"] .card-uoj-acceptable-answer { --mood: var(--j-warn); }
+html[data-jst-site="qoj"] [class*="card-uoj-"] > .card-header { font-weight: 600; background: color-mix(in srgb, var(--mood) 12%, transparent) !important; }
+html[data-jst-site="qoj"] [class*="card-uoj-"] > .card-header:hover { background: color-mix(in srgb, var(--mood) 22%, transparent) !important; }
+html[data-jst-site="qoj"] [class*="card-uoj-"] > .card-header .card-title { color: var(--mood); }
+html[data-jst-site="qoj"] .card :is(h4, h5):not(.card-title, .card-header) { font-size: 15px !important; margin: 14px 0 6px !important; color: var(--j-muted); }
+html[data-jst-site="qoj"] pre { margin: 0 0 14px; white-space: pre; overflow-x: auto; }
+html[data-jst-site="qoj"] pre code { padding: 0; white-space: inherit; }
+html[data-jst-site="qoj"] .page-item > .page-link { background: transparent !important; border: 0 !important; border-radius: calc(var(--j-radius) * .5) !important; margin: 0 2px; padding: 8px 13px; color: var(--j-text) !important; font-variant-numeric: tabular-nums; }
+html[data-jst-site="qoj"] .page-item > .page-link:hover { background: var(--j-hover) !important; }
+html[data-jst-site="qoj"] .page-item.active > .page-link { background: var(--j-accent) !important; color: var(--j-accent-ink) !important; font-weight: 650; }
+html[data-jst-site="qoj"] .page-item.disabled > .page-link { opacity: .4; }
+html[data-jst-site="qoj"] .pagination { flex-wrap: wrap; justify-content: center; margin: 18px 0; }
+html[data-jst-site="qoj"] .pagination[data-jst-keep] { display: flex; padding: 8px !important; background: var(--j-solid) !important; border: 1px solid var(--j-line) !important; border-radius: calc(var(--j-radius) * .7); width: fit-content !important; margin: 0 auto !important; }
+html[data-jst-site="qoj"] .dropdown-item { color: var(--j-text) !important; background: none; }
+html[data-jst-site="qoj"] .dropdown-item:hover { background: var(--j-hover) !important; }
+html[data-jst-site="qoj"] .badge { font-size: 12px; font-weight: 650; padding: 4px 10px; background: var(--j-solid); color: var(--j-text); border: 1px solid var(--j-line); border-radius: var(--j-pill); }
+html[data-jst-site="qoj"] .progress { height: 18px; background: var(--j-hover); border-radius: var(--j-pill); }
+html[data-jst-site="qoj"] .progress-bar { background: color-mix(in srgb, var(--j-ok) 45%, var(--j-code)) !important; color: var(--j-text); font-weight: 650; }
+html[data-jst-site="qoj"] :is(.text-success, .glyphicon-ok, .glyphicon-ok-sign) { color: var(--j-ok) !important; }
+html[data-jst-site="qoj"] :is(.text-danger, .has-error .help-block, .glyphicon-remove, .glyphicon-remove-sign) { color: var(--j-bad) !important; }
+html[data-jst-site="qoj"] .text-warning { color: var(--j-warn) !important; }
+html[data-jst-site="qoj"] :is(.text-info, .text-primary) { color: var(--j-link) !important; }
+html[data-jst-site="qoj"] :is(.bg-light, .bg-white, .bg-info, .bg-secondary) { background-color: transparent !important; }
+html[data-jst-site="qoj"] .uoj-problem-tag { margin-left: 6px; }
+html[data-jst-site="qoj"] .alert { color: var(--j-text) !important; padding: 18px 22px; margin: 26px 0 0; }
+html[data-jst-site="qoj"] .alert :is(h4, h5) { font-size: 17px !important; margin: 0 0 8px !important; }
+html[data-jst-site="qoj"] .uoj-list { margin: 0; padding-left: 1.3em; }
+html[data-jst-site="qoj"] .uoj-content > .float-right:has(> .uoj-click-zan-block) { float: none !important; text-align: right; margin: -10px 0 4px; }
+html[data-jst-site="qoj"] .uoj-content form .row > .col-sm-2:has(> .radio), html[data-jst-site="qoj"] .uoj-content form .form-group > .col-sm-2:has(.radio-inline, [type="radio"]) { flex: 1 1 180px; max-width: none; }
+html[data-jst-site="qoj"] .uoj-click-zan-block { font-size: 13px; }
+html[data-jst-site="qoj"] .uoj-click-zan-block a { margin-right: 8px; text-decoration: none; }
+html[data-jst-site="qoj"] .uoj-click-zan-block-cur-up .uoj-click-zan-up, html[data-jst-site="qoj"] .uoj-click-zan-block-positive .uoj-click-zan-cnt { color: var(--j-ok) !important; }
+html[data-jst-site="qoj"] .uoj-click-zan-block-cur-down .uoj-click-zan-down, html[data-jst-site="qoj"] .uoj-click-zan-block-negative .uoj-click-zan-cnt { color: var(--j-bad) !important; }
+html[data-jst-site="qoj"] .uoj-click-zan-block-neutral .uoj-click-zan-cnt { color: var(--j-muted) !important; }
+html[data-jst-site="qoj"] .form-control { height: auto; padding: 9px 13px; font-size: 15px; }
+html[data-jst-site="qoj"] textarea.form-control { font-family: var(--j-mono); font-size: 14px; line-height: 1.55; min-height: 340px; }
+html[data-jst-site="qoj"] .form-inline { gap: 10px 14px; margin-bottom: 20px; }
+html[data-jst-site="qoj"] .btn { padding: 9px 18px; font-weight: 650; }
+html[data-jst-site="qoj"] #button-submit-answer, html[data-jst-site="qoj"] form [type="submit"].btn { background: var(--j-accent) !important; color: var(--j-accent-ink) !important; border-color: transparent !important; }
+html[data-jst-site="qoj"] .CodeMirror { height: 460px; border: 1px solid #bbb; border-radius: calc(var(--j-radius) * .5); }
+html[data-jst-site="qoj"] .tab-pane .card { margin-bottom: 14px; }
+html[data-jst-site="qoj"] form.form-horizontal .form-group { max-width: 720px; }
+html[data-jst-site="qoj"] #form-answer .form-group, html[data-jst-site="qoj"] #form-custom_test .form-group { max-width: none; }
+html[data-jst-site="qoj"] form.form-horizontal .form-group > [class*="col-sm"]:not([id^="div-"]) { max-width: 520px; width: 100%; flex: none; padding-left: 0; }
+html[data-jst-site="qoj"] .text-center:has(> [data-jst-off]:only-child) { display: none; }
+@media (max-width: 760px) { html[data-jst-site="qoj"] .table :is(td, th) { padding: 9px 8px; } }
 
 /* ==================== Bootstrap 3 parts (oj.uz and AtCoder) ==================== */
 html[data-jst] .btn.btn-link { background: none !important; border-color: transparent !important; color: var(--j-link) !important; }

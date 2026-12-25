@@ -403,5 +403,33 @@ li[data-state=done]>.tile .t{color:var(--j-muted)}
 .app:is([data-theme=midnight],[data-theme=daylight]) .facts{margin-top:12px;gap:6px 26px}.app:is([data-theme=midnight],[data-theme=daylight]) .facts li{flex-direction:row-reverse;align-items:baseline;gap:7px}.app:is([data-theme=midnight],[data-theme=daylight]) .facts b{font-size:15px}
 .app[data-theme=midnight] .glass{box-shadow:none}
 `;
-  return base + anime + woodblock + manga + arcade + news + race + blueprint + quiet;
+  // QOJ is an archive of thousands of numbered problems, so the number is the picture: huge, behind the title
+  const qoj = `
+.app[data-site=qoj] .mark{display:block;position:relative;width:.95em;height:.95em;border:.17em solid var(--j-accent);border-radius:50%}
+.app[data-site=qoj] .mark::after{content:'';position:absolute;right:-.24em;bottom:-.16em;width:.46em;height:.17em;background:var(--j-accent);rotate:45deg}
+.app[data-site=qoj] .hero{overflow:clip}.app[data-site=qoj] .hero>.wrap{position:relative}
+.ghost{position:absolute;right:0;top:50%;translate:0 -58%;z-index:-1;font:700 clamp(150px,23vw,330px)/.8 var(--j-head);letter-spacing:-.045em;font-variant-numeric:lining-nums tabular-nums;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--j-text) 30%,transparent);pointer-events:none;user-select:none;white-space:nowrap}
+.ghost[data-long]{font-size:clamp(120px,18vw,262px)}
+.app[data-theme=anime] .ghost{font-weight:800;-webkit-text-stroke:2px rgba(255,255,255,.4);text-shadow:none}
+.app[data-theme=woodblock] .ghost{color:rgba(176,42,28,.2);-webkit-text-stroke:0;font-weight:400}
+.app[data-theme=manga] .ghost{right:26px;color:#fff;-webkit-text-stroke:14px #15131a;paint-order:stroke fill;rotate:-5deg;font-size:clamp(120px,17vw,250px);font-weight:400}
+.app[data-theme=arcade] .ghost{font-size:clamp(60px,10.5vw,150px);font-weight:400;letter-spacing:-.06em;color:rgba(255,207,63,.17);-webkit-text-stroke:0;text-shadow:8px 8px 0 rgba(13,11,33,.4)}
+.app[data-theme=news] .ghost{left:50%;right:auto;top:-10px;translate:-50% 0;color:rgba(42,35,26,.085);-webkit-text-stroke:0;font-weight:900;font-size:clamp(150px,24vw,350px)}
+.app[data-theme=race] .ghost{font-weight:800;color:rgba(255,255,255,.13);-webkit-text-stroke:0;transform:skewX(-6deg);font-size:clamp(170px,27vw,400px)}
+.app[data-theme=blueprint] .hero>.wrap{background:none;isolation:isolate}.app[data-theme=blueprint] .hero>.wrap:has(.ghost)::before{content:'';position:absolute;inset:0;z-index:-2;background:rgba(12,50,97,.9)}.app[data-site=qoj][data-theme=blueprint] .hero>.wrap{background:rgba(12,50,97,.9)}
+.app[data-theme=blueprint] .ghost{right:18px;top:8px;translate:none;font-size:clamp(90px,12vw,170px);-webkit-text-stroke:1.5px rgba(207,225,247,.5)}
+.app:is([data-theme=midnight],[data-theme=daylight]) .ghost{font-size:clamp(130px,17vw,240px);color:color-mix(in srgb,var(--j-accent) 13%,transparent);-webkit-text-stroke:0}
+.app[data-site=qoj] .tile .n{width:auto;min-width:52px;font-weight:650}.app[data-site=qoj][data-theme=race] .tile .n{width:58px;min-width:0}
+.app[data-site=qoj] .one .tile .tags{display:flex;width:auto;max-width:38%;gap:6px}.app[data-site=qoj] .tile .tags i+i::before{content:''}
+.tile .s.long{width:auto!important;white-space:nowrap}
+.chips .capt{align-self:center;padding:0 4px 0 12px;font-size:13px;color:var(--j-muted)}.chips a{display:grid;place-items:center;height:34px;padding:0 13px;border-radius:calc(var(--j-radius)*.45);font-weight:600;color:var(--j-muted)}.chips a:hover{color:var(--j-text);background:var(--j-hover)}
+.find kbd{flex:none;color:var(--j-muted)}
+.lang a{display:grid;place-items:center;height:42px;padding:0 14px;background:var(--j-raised);color:var(--j-muted);font-weight:600}.lang a:hover{color:var(--j-text)}.app[data-theme=anime] .lang a{background:var(--j-solid)}.app[data-theme=manga] .lang a{height:38px}.app[data-theme=news] .lang a{height:36px;background:none}
+.lang>*+*{border-left:1px solid var(--j-line)!important}
+.app[data-kind=problem] .away .work{max-width:1100px}
+@media(min-width:1020px){.app[data-view=split][data-kind=problem] .ghost{display:none}.app[data-view=split][data-kind=problem][data-theme=news] .ghost{display:block;font-size:120px;left:3%;top:-4px;translate:none}}
+@media(min-width:761px){.app[data-site=qoj][data-kind=problem][data-view=focus]:not([data-theme=news]) .hero>.wrap{grid-template-columns:minmax(0,1fr)}.app[data-site=qoj][data-kind=problem][data-view=focus]:not([data-theme=news]) .hero>.wrap>*{grid-column:1}.app[data-site=qoj][data-view=focus] .do{justify-content:flex-start}.app[data-view=focus]:not([data-theme=news]) .ghost{top:0;translate:none;font-size:clamp(100px,15vw,200px)}.app[data-view=focus][data-theme=arcade] .ghost{font-size:92px}.app[data-view=focus][data-theme=manga] .ghost{top:18px;font-size:130px}.app[data-view=focus][data-theme=blueprint] .ghost{top:10px;font-size:88px}}
+@media(max-width:760px){.ghost{top:0;translate:none;right:-8px;font-size:120px;opacity:.75}.ghost[data-long]{font-size:96px}.app[data-theme=manga] .ghost{top:12px;right:10px;font-size:88px;-webkit-text-stroke-width:9px}.app[data-theme=arcade] .ghost{font-size:52px}.app[data-theme=news] .ghost{font-size:150px}.app[data-theme=blueprint] .ghost{font-size:66px;top:8px;right:10px}.app[data-theme=race] .ghost{font-size:150px}.one .tile .s.long{display:none}.app[data-site=qoj] .one .tile .tags{display:none}}
+`;
+  return base + anime + woodblock + manga + arcade + news + race + blueprint + quiet + qoj;
 })();

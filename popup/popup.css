@@ -4,7 +4,9 @@ header { display: flex; align-items: center; gap: 11px; }
 header h1 { flex: 1; font-size: 19px; font-weight: 750; }
 .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px 10px; }
 .theme b { font-size: 13px; }
-.sites { display: flex; gap: 8px; }
+.sites { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.sites label { grid-column: span 2; }
+.sites label:nth-child(n+4) { grid-column: span 3; }
 .sites label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; background: var(--raised); border: 1px solid var(--line); border-radius: 9px; font-weight: 600; cursor: pointer; }
 .sites input { width: 16px; height: 16px; margin: 0; }
 main.off > :not(header) { opacity: .45; }

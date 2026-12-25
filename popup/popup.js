@@ -1,7 +1,7 @@
 const { h } = JST, app = document.getElementById('app');
-let cfg, tab, problem; // the oj.uz problem in the tab the popup was opened on
+let cfg, tab, problem; // the oj.uz or QOJ problem in the tab the popup was opened on
 const save = change => { cfg = { ...cfg, ...change }; JST.save(cfg); draw(); };
-const SITES = { cses: 'CSES', ojuz: 'oj.uz', atcoder: 'AtCoder' };
+const SITES = { cses: 'CSES', ojuz: 'oj.uz', atcoder: 'AtCoder', qoj: 'QOJ' };
 
 function draw() {
   const at = document.activeElement?.dataset?.key; // keep the keyboard where it was

@@ -22,7 +22,7 @@ var JST = {
     enabled: true,
     theme: 'anime',
     view: 'cinema',
-    sites: { cses: true, ojuz: true, atcoder: true },
+    sites: { cses: true, ojuz: true, atcoder: true, qoj: true },
     // which picture shows where; 'mine:<id>' is one of your own
     scenes: { home: 'sky-islands', easy: 'hill-town', medium: 'evening-line', hard: 'storm-dragon' },
     prints: { home: 'red-fuji', easy: 'kajikazawa', medium: 'great-wave', hard: 'skeleton' },
@@ -39,7 +39,7 @@ var JST = {
     japanese: true,
     countdown: true,
     darkPdf: true,
-    pdfText: true,     // oj.uz: PDF statements as text
+    pdfText: true,     // oj.uz and QOJ: PDF statements as text
     translate: 'auto', // auto (Japanese, Korean and so on) | ask | never
     lang: 'en',        // translate into
     code: true,        // the code viewer

@@ -44,7 +44,7 @@ JST.watch = (() => {
   /* ---------- one submission ---------- */
   // now(): { cfg, live, on } as they are at that moment, since settings can change while the judge works
   async function submission(site, me, now) {
-    const read = () => READ[site](location.pathname), JUST = 'jst-submitted', PENDING = 'jst-pending';
+    const read = () => READ[site]?.(location.pathname), JUST = 'jst-submitted', PENDING = 'jst-pending';
     document.addEventListener('submit', e => { if (/submit/.test(e.target.action) || $('[name="sourceCode"], input[type="file"], [name="code"]', e.target)) sessionStorage.setItem(JUST, Date.now()); }, true);
     const first = read();
     if (!first) return;
