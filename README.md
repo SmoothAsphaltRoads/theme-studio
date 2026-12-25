@@ -18,6 +18,7 @@ After changing or replacing files, press the reload arrow on the extension's car
 - **Translation** of statements and editorials that have no version in your language. *Both* shows each paragraph with its translation. Formulas, samples and code are never sent or changed.
 - **Code viewer** for editorials and submissions: colours, folding, the other uses of a name you click, full screen, copy.
 - **Copy as Markdown**: the button beside the title copies the statement, formulas included.
+- **Difficulty and tags on AtCoder**: two buttons beside the time and memory limits. A click shows the difficulty from AtCoder Problems, or the tags; another click hides them. They stay away during a live contest.
 - **Verdict scenes** after a submission, and a jump list for problems on `Ctrl K`.
 
 ## Competitive Companion
@@ -39,6 +40,7 @@ The button sends what Competitive Companion would send from another site: name, 
 ## What it asks the internet for
 
 - **Google Translate** gets the text of a page that needs translating: no cookies, no page address, no code or formulas. *Reading, Translation* in the Studio has *When I ask* and *Off*.
+- **AtCoder Problems** (kenkoooo.com) and **the tag server** (atcoder-tagged-backend.onrender.com) are asked for their whole list, each only after a click on its button, and at most once a week as long as the problem is in the list. They are not told who you are or which problem you are reading.
 - **The three sites themselves**: a problem's PDF, the problem list of a contest (once, for the list at the side), and on AtCoder your own rating history, at most four times a day, to notice a new rank.
 
 A problem goes to cph-ng only when you ask for it, and only to your own computer. Nothing else is sent anywhere. Settings, translations and converted PDFs are kept in the browser.
@@ -49,6 +51,8 @@ A problem goes to cph-ng only when you ask for it, and only to your own computer
 - Glass and drifting petals need a graphics card. Where drawing turns out to be slow, panels turn solid and the picture stands still by themselves, for twelve hours. Setting *Glass* to 100% does the same for good.
 - During a live contest nothing moves and no verdict scenes play, unless you allow them.
 
+- AtCoder Problems has no difficulty for some problems, and marks those from before the ratings as estimates. A language model wrote the tags, so they can be wrong. The tag server sleeps when nobody uses it and takes about a minute to wake up.
+
 ## Files
 
 - `src/read.js` reads each site's pages. When a site changes its HTML, this is the file to fix.
@@ -56,6 +60,7 @@ A problem goes to cph-ng only when you ask for it, and only to your own computer
 - `src/reading.js` decides what a statement shows, with `src/text.js` (layout of text), `src/translate.js`, `src/code.js` and `src/pdf.js`
 - `pdf/` turns a PDF into text: `trace.js` finds letters and lines, `layout.js` makes paragraphs, formulas and tables of them. Raise `VERSION` in `src/pdf.js` after improving it, or old results stay in use.
 - `src/task.js` puts an oj.uz problem together for cph-ng, `src/background.js` sends it
+- `src/lookup.js` draws the two AtCoder buttons, `src/background.js` fetches the lists behind them
 - `src/watch.js` follows submissions, `src/moments.js` plays the verdict scenes, `src/sound*` the sounds
 - `tools/scenes.py <folder with originals>` builds all picture sizes from `tools/catalog.json`
 
