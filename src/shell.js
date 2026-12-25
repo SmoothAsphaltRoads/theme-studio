@@ -23,7 +23,7 @@ JST.shell = (() => {
   /* ---------- which of the site's elements stay visible ---------- */
   const mark = (el, name, v = '') => { el.setAttribute(name, v); marked.push([el, name]); };
   const unmark = () => { for (const [el, name] of marked) el.removeAttribute(name); marked = []; };
-  const floats = el => /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName) || el.matches('.modal, #fixed-server-timer, #scroll-page-top, .tooltip, .popover');
+  const floats = el => /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName) || el.matches('.modal, #fixed-server-timer, #scroll-page-top, .tooltip, .popover, #contest-info, #announcement, .featherlight, .select2-container, body > svg');
 
   /* ---------- the site's own dialogs ---------- */
   // They sit deep inside the page, so the layout would cover them. The browser's top layer is above
@@ -173,7 +173,7 @@ JST.shell = (() => {
         h('span.t', {}, p.t, p.sub && h('small', {}, p.sub)),
         p.tags?.length ? h('span.tags', {}, p.tags.map(t => h('i', {}, t))) : null,
         p.score && signed && h('span.score', {}, h('i'), h('b', {}, '')),
-        big ? h('span.lim', {}, [p.time, p.memory].filter(Boolean).join(' · ')) : p.stat ? h('span.s.long', { title: 'Accepted of all submissions' }, p.stat) : p.solved != null && h('span.s', { title: pct != null ? `${pct}% of those who tried` : null }, p.solved.toLocaleString('en')),
+        big ? h('span.lim', {}, [p.time, p.memory].filter(Boolean).join(' · ')) : p.stat ? h('span.s.long', { title: p.statTitle || 'Accepted of all submissions' }, p.stat) : p.solved != null && h('span.s', { title: pct != null ? `${pct}% of those who tried` : null }, p.solved.toLocaleString('en')),
         p.diff && h('span.d', {}, DIFF[p.diff]),
         p.state && h('span.st', {}, p.state === 'done' && icon('check', 14), h('span.sr', {}, STATE[p.state]))));
   }
@@ -214,6 +214,7 @@ JST.shell = (() => {
 
   /* ---------- side column ---------- */
   const glass = () => h('div.glass', { 'aria-hidden': 'true' }, h('div.frost'));
+  const opened = new Map(); // what somebody has unfolded stays so when the page is drawn again
   function card(box) {
     if (box.node) {
       const copy = box.node.cloneNode(true);
@@ -225,6 +226,14 @@ JST.shell = (() => {
       }
       return h('section.pane.card.raw', {}, glass(), h('h2', {}, box.title), copy);
     }
+    if (box.about) return h('section.pane.card.about', {}, glass(), h('h2', {}, box.title),
+      h('dl', {}, box.about.map(x => {
+        if (!x.shut) return [h('dt', {}, x.t), h('dd', {}, x.rows ? h('ul', {}, x.rows.map(([k, v]) => h('li', {}, h('span', {}, k), h('b', {}, v)))) : x.links.length ? x.links.map((l, i) => [i > 0 && ', ', a('', l)]) : x.text)];
+        const d = h('details', { ontoggle: () => { opened.set(x.t, d.open); if (d.open && !d.lastChild.textContent) d.lastChild.textContent = x.shut(); } }, h('summary', {}, x.t), h('p'));
+        if (opened.get(x.t)) d.open = true;
+        return h('dd', {}, d);
+      })),
+      box.items.length > 0 && h('ul', {}, box.items.map(x => h('li', {}, a('', x, h('span.t', {}, x.t))))));
     const done = box.items.filter(i => i.state === 'done').length, list = box.items.some(i => i.id);
     return h('section.pane.card' + (list ? '.set' : ''), {}, glass(),
       h('h2', {}, h('span', {}, box.title), list && done > 0 && h('small', {}, `${done} / ${box.items.length}`)),
@@ -235,9 +244,10 @@ JST.shell = (() => {
     m.next ? a('.next', { href: m.next.href, t: '' }, h('span', {}, h('small', {}, 'Next'), m.next.t), icon('arrow')) : null);
 
   function foot(site) {
-    const links = $$({ atcoder: 'footer.footer li a', qoj: '.uoj-footer a[href]' }[site] || 'footer .footer-nav a').map(x => ({ t: txt(x), href: x.getAttribute('href'), el: x })).filter(x => x.t);
+    const links = $$({ atcoder: 'footer.footer li a', qoj: '.uoj-footer a[href]', dmoj: '#footer-content a' }[site] || 'footer .footer-nav a').map(x => ({ t: txt(x), href: x.getAttribute('href'), el: x })).filter(x => x.t);
     const note = txt(document.querySelector({ atcoder: '#copyright', qoj: '.uoj-footer .list-inline' }[site] || 'footer .copyright-section p'));
-    return links.length || note ? h('footer.foot', {}, h('div.wrap', {}, links.map(l => a('', l)), note && h('span', {}, note))) : null;
+    const pick = site === 'dmoj' && document.querySelector('#footer-content select'), said = pick && h('select', { 'aria-label': 'Language', onchange: () => { pick.value = said.value; pick.dispatchEvent(new Event('change', { bubbles: true })); } }, [...pick.options].map(o => h('option', { value: o.value, selected: o.selected }, txt(o))));
+    return links.length || note ? h('footer.foot', {}, h('div.wrap', {}, links.map(l => a('', l)), note && h('span', {}, note), said)) : null;
   }
 
   /* ---------- the page ---------- */
@@ -247,11 +257,11 @@ JST.shell = (() => {
     signed = !!reader.me();
     const view = cfg.view;
     place(m.keep, (m.drop || []).filter(n => view !== 'focus' || !m.lift?.includes(n))); // without a side column, what would go there stays on the page
-    const cards = view === 'focus' || (view === 'split' && m.form) ? [] : [m.kind === 'list' && m.chapters.length > 1 && index(m), ...(m.side || []).filter(s => s.node || s.items?.length).map(card)].filter(Boolean);
+    const cards = view === 'focus' || (view === 'split' && m.form) ? [] : [m.kind === 'list' && m.chapters.length > 1 && index(m), ...(m.side || []).filter(s => s.node || s.about || s.items?.length).map(card)].filter(Boolean);
     if (m.sewn && view !== 'focus') cards.unshift(m.sewn);
     if (m.kind === 'list') m.tools = tools(m);
     const slot = h('slot', { name: 'main' });
-    app = h('div.app', { 'data-theme': cfg.theme, 'data-view': view, 'data-kind': m.kind, 'data-site': site, 'data-diff': m.diff, 'data-live': m.live || null, 'data-wide': m.wide || null, 'data-form': m.form ? '' : null },
+    app = h('div.app', { 'data-theme': cfg.theme, 'data-view': view, 'data-kind': m.kind, 'data-site': site, 'data-diff': m.diff, 'data-live': m.live || null, 'data-wide': m.wide || null, 'data-form': m.form ? '' : null, 'data-lead': m.lead ? '' : null },
       nav(reader, navData, cfg, act),
       hero(m, cfg, act),
       h('main.stage.wrap' + (cards.length ? '' : '.solo'), {},
@@ -259,7 +269,8 @@ JST.shell = (() => {
           m.sewn && view === 'focus' && m.sewn,
           m.kind === 'list' && [board(m), h('p.pane.none', { hidden: true }, glass(), h('span', {}, 'Nothing matches. Clear the search or pick another level.')), m.extra?.length && h('p.extra', {}, m.extra.map(x => a('', x)))],
           m.keep.length ? (m.open ? h('div.open', {}, slot) : h('div.pane.sheet' + (m.away ? '.away' : ''), {}, glass(), h('div.work', {}, slot))) : null,
-          m.kind === 'problem' && pager(m)),
+          m.kind === 'problem' && pager(m),
+          view === 'focus' && (m.side || []).filter(s => s.stays).map(card)),
         cards.length ? h('aside.side', {}, cards) : null),
       foot(site));
     over = h('div.over');

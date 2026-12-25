@@ -120,7 +120,7 @@ JST.reading = (() => {
         $('.source-code-expand-btn', box)?.addEventListener('click', () => manual.get(box).view?.toggleAttribute('data-short')); // AtCoder's own Expand works on the viewer too
         manual.set(box, { sr: box.attachShadow({ mode: 'open', slotAssignment: 'manual' }), pre, seen: new MutationObserver(() => deal(box)) });
       }
-      const s = manual.get(box);
+      const s = manual.get(box); box.toggleAttribute('data-jst-code', on);
       if (!on) { s.view = null; s.sr.replaceChildren(h('slot')); }
       else if (!s.view) { s.view = JST.code.view(text, { hint, act }); s.sr.replaceChildren(h('style', {}, ':host{font-size:var(--j-size)}' + JST.code.css), h('slot'), s.view, h('slot')); }
       deal(box); s.seen.observe(box, { childList: true });
@@ -129,7 +129,7 @@ JST.reading = (() => {
   function deal(box) {
     const { sr, pre } = manual.get(box), slots = [...sr.querySelectorAll('slot')], all = [...box.childNodes].filter(n => n.nodeType === 1 || n.nodeType === 3), at = all.indexOf(pre);
     if (slots.length < 2 || at < 0) return slots[0].assign(...all);
-    const rest = list => list.filter(n => !n.matches?.('.div-btn-copy, .source-code-for-copy')); // the viewer has its own Copy
+    const rest = list => list.filter(n => !n.matches?.('.div-btn-copy, .source-code-for-copy, .copy-clipboard')); // the viewer has its own Copy
     slots[0].assign(...rest(all.slice(0, at))); slots[1].assign(...rest(all.slice(at + 1)));
   }
 
@@ -138,7 +138,7 @@ JST.reading = (() => {
     for (const sr of opened) sr.replaceChildren(h('slot'));
     p?.m?.frame?.removeAttribute('data-jst-read');
     if (p) { p.lone = true; if (p.pdf?.state === 'load') p.pdf = null; }
-    for (const [box, s] of manual) { s.view = null; s.sr.replaceChildren(h('slot')); deal(box); }
+    for (const [box, s] of manual) { s.view = null; box.removeAttribute('data-jst-code'); s.sr.replaceChildren(h('slot')); deal(box); }
   }
   return { show, plain };
 })();

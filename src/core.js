@@ -22,7 +22,7 @@ var JST = {
     enabled: true,
     theme: 'anime',
     view: 'cinema',
-    sites: { cses: true, ojuz: true, atcoder: true, qoj: true },
+    sites: { cses: true, ojuz: true, atcoder: true, qoj: true, dmoj: true },
     // which picture shows where; 'mine:<id>' is one of your own
     scenes: { home: 'sky-islands', easy: 'hill-town', medium: 'evening-line', hard: 'storm-dragon' },
     prints: { home: 'red-fuji', easy: 'kajikazawa', medium: 'great-wave', hard: 'skeleton' },

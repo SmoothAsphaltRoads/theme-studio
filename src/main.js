@@ -31,7 +31,8 @@
       JST.shell.followScores(model);
       JST.reading.show(model, cfg, act, site + path);
       if (site === 'atcoder') ink();
-      if (site === 'qoj') { JST.hue.follow(reader.ready()); tabbed(typing); }
+      if (site === 'qoj' || site === 'dmoj') JST.hue.follow(reader.ready());
+      if (site === 'qoj') tabbed(typing);
       if (sending) busy();
       if (model.store) keep(model.store);
     } catch (e) {
@@ -113,6 +114,7 @@
     for (const [c, v] of Object.entries(memo.atcoder || {})) for (const p of v.tasks) all.push({ t: `${p.no} - ${p.t}`, sub: c.toUpperCase(), href: 'https://atcoder.jp' + p.href, site: 'atcoder' });
     for (const p of memo.ojuz?.items || []) all.push({ t: p.t, sub: p.sub, href: 'https://oj.uz' + p.href, site: 'ojuz' });
     for (const p of memo.qoj?.items || []) all.push({ t: p.t, sub: p.sub, href: 'https://qoj.ac' + p.href, site: 'qoj' });
+    for (const p of memo.dmoj?.items || []) all.push({ t: p.t, sub: p.sub, href: 'https://dmoj.ca' + p.href, site: 'dmoj' });
     return all.sort((a, b) => (b.site === site) - (a.site === site));
   }
   function palette() {
@@ -123,7 +125,7 @@
     const show = q => {
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const hit = all.filter(p => { const s = `${p.t} ${p.sub}`.toLowerCase(); return words.every(w => s.includes(w)); }).sort((a, b) => (words[0] ? b.t.toLowerCase().startsWith(words[0]) - a.t.toLowerCase().startsWith(words[0]) : 0)).slice(0, 9);
-      if (site === 'qoj' && q.trim()) hit.push({ t: `Search QOJ for “${q.trim()}”`, sub: 'All problems', href: `/problems?search=${encodeURIComponent(q.trim())}` });
+      if (/^(qoj|dmoj)$/.test(site) && q.trim()) hit.push({ t: `Search ${reader.brand} for “${q.trim()}”`, sub: 'All problems', href: `/problems${site === 'dmoj' ? '/' : ''}?search=${encodeURIComponent(q.trim())}` });
       list.replaceChildren(...(hit.length ? hit.map((p, i) => h('li', { role: 'option', 'aria-selected': String(i === 0) }, h('a', { href: p.href }, h('b', {}, p.t), h('span', {}, p.sub)))) : [h('li.empty', {}, all.length ? 'No problem by that name' : 'Open a problem list once and its problems show up here')]));
     };
     const input = h('input', {

@@ -1,6 +1,6 @@
 const { h } = JST, $ = s => document.querySelector(s), frame = $('iframe'), store = chrome.storage.local;
 const SLOTS = { home: ['Home', 'Lists and other pages'], easy: ['Easy', 'Easy problems'], medium: ['Medium', 'Medium problems'], hard: ['Hard', 'Hard problems'] };
-const SITES = { cses: 'CSES', ojuz: 'oj.uz', atcoder: 'AtCoder', qoj: 'QOJ' };
+const SITES = { cses: 'CSES', ojuz: 'oj.uz', atcoder: 'AtCoder', qoj: 'QOJ', dmoj: 'DMOJ' };
 const PLAYS = [['open', 'Opening'], ['start', 'Submit'], ['judging', 'Judging'], ['FIRST', 'First try'], ['AC', 'Accepted'], ['BACK', 'Comeback'], ['PART', 'Partial'], ['WA', 'Wrong answer'], ['TLE', 'Too slow'], ['MLE', 'Memory'], ['RE', 'Crash'], ['CE', 'Compile error'], ['RANK', 'New rank']];
 let cfg, mine = {}, tab = 'Theme', page = 'problem', diff = 'medium', kind = 'scenes', slot = 'medium', sure = 0;
 
@@ -56,7 +56,7 @@ const TABS = {
   ],
   Sites: () => [
     h('section', {}, Object.entries(SITES).map(([id, name]) => h('label.row', {}, h('span', {}, h('b', {}, name)), h('span.switch', {}, h('input', { type: 'checkbox', 'data-key': id, checked: cfg.sites[id], onchange: e => change({ sites: { ...cfg.sites, [id]: e.target.checked } }) }), h('i'))))),
-    h('section', {}, h('h2', {}, 'Editor'), h('p', {}, 'Problems on oj.uz and QOJ have a button that sends the name, limits and samples to cph-ng in VS Code. Alt+Shift+U does the same. Competitive Companion covers CSES and AtCoder.'),
+    h('section', {}, h('h2', {}, 'Editor'), h('p', {}, 'Problems on oj.uz and QOJ have a button that sends the name, limits and samples to cph-ng in VS Code. Alt+Shift+U does the same. Competitive Companion covers CSES, AtCoder and DMOJ.'),
       h('label.row', {}, h('span', {}, h('b', {}, 'Port'), h('small', {}, 'The one in the settings of cph-ng, usually 27121')), h('input', { type: 'number', 'data-key': 'port', min: 1, max: 65535, value: cfg.port, onchange: e => { const n = +e.target.value; if (Number.isInteger(n) && n > 0 && n < 65536) quietly({ port: n }); else e.target.value = cfg.port; } }))),
     h('section', {}, h('h2', {}, 'Your own CSS'), h('p', {}, 'Applies to the layout. Colours are variables such as --j-accent and --j-text.'), h('textarea', { spellcheck: 'false', 'data-key': 'css', 'aria-label': 'Your own CSS', placeholder: '.title { font-style: italic }', oninput: e => quietly({ css: e.target.value }) }, cfg.css)),
     h('section', {}, h('h2', {}, 'Settings file'), h('div.acts', {},

@@ -377,6 +377,92 @@ JST.readers = (() => {
     }),
   };
 
-  const host = { 'cses.fi': 'cses', 'www.cses.fi': 'cses', 'oj.uz': 'ojuz', 'atcoder.jp': 'atcoder', 'qoj.ac': 'qoj', 'www.qoj.ac': 'qoj' };
-  return { cses, ojuz, atcoder, qoj, $, $$, txt, num, of: h => host[h] };
+  /* ==================== DMOJ ==================== */
+  const dmoj = {
+    brand: 'DMOJ', home: '/',
+    ready: () => $('#navigation') && $('main#content'), // the admin pages and bare statements have only one of them
+    // DMOJ gives every problem points for its difficulty, from 1 to about 50. In a contest they mean something else.
+    diff: p => (p == null || $('#contest-info') ? null : p <= 5 ? 'easy' : p <= 12 ? 'medium' : 'hard'),
+    me: () => { const a = $('#user-links > ul > li > a'); return a ? txt($('b', a)) || txt(a) : null; },
+    nav(path) {
+      const on = a => { const p = (a.getAttribute('href') || '').split(/[?#]/)[0]; return a.classList.contains('active') || (p.length > 1 && path.startsWith(p)); };
+      const name = a => own(a) || txt(a), links = $$('#nav-list > li:not(.home-nav-element)').map(li => {
+        const a = $(':scope > a', li); if (!a || !name(a)) return null;
+        const under = $$(':scope > ul a', li).filter(name); // menus inside menus become one list
+        return under.length ? { t: name(a), menu: [a, ...under].map(x => ({ ...link(x), t: name(x), on: on(x) })) } : { ...link(a), t: name(a), on: li.matches('.home-menu-item') ? path === '/' : on(a) };
+      }).filter(Boolean);
+      const mine = $('#user-links > ul > li');
+      const user = mine ? [{ t: dmoj.me(), menu: [{ ...link($(':scope > a', mine)), t: 'Profile' }, ...$$(':scope > ul a', mine).map(a => link(a)), ...$$(':scope > ul button', mine).map(b => ({ t: txt(b), href: '#', el: b }))] }] : $$('#user-links a').map(a => link(a));
+      return { links, user };
+    },
+    page(path, memo) {
+      const box = $('main#content'), strip = $$(':scope .tabs', box).find(t => t.id !== 'mobile' && !t.closest('#content-body')) || null, head = $('.problem-title', box) || strip || $(':scope > h2', box);
+      const title = txt($('h2', head) || (head?.matches('h2') ? head : null)) || document.title.replace(/ - DMOJ.*$/, ''), clock = $('#contest-time-remaining');
+      const tabs = $$('ul > li.tab', strip).filter(li => txt(li)).map(li => { const a = $('a', li); return a ? link(a, { on: li.classList.contains('active') }) : { t: txt(li), href: '#', el: li, on: li.classList.contains('active') }; });
+      const forms = $$('form', strip).map(f => { const b = $('input[type="submit"], button', f); return b && !b.disabled ? { t: b.value || txt(b), href: '#', el: b } : null; }).filter(Boolean); // join, leave, spectate
+      const rule = $(':scope > hr', box), base = { title, lang: chinese(title), tabs, actions: forms, live: !!clock, keep: [box], drop: [head, rule].filter(Boolean) };
+
+      const [, id] = path.match(/^\/problem\/([^/]+)\/?$/) || [], sheet = $('#content-left > .content-description', box), info = $('#content-right .info-float', box);
+      if (id && sheet && info) {
+        const entries = $$('.problem-info-entry', info), said = e => txt($('.pi-value', e)), called = e => txt($('.pi-name', e)).replace(/\s*[:：]$/, '');
+        const extra = e => $$('.lang-limit', e.nextElementSibling?.matches('.problem-lang-limits') ? e.nextElementSibling : null).map(l => [txt($('.lang-name', l)), txt(l.lastElementChild)]);
+        const [worth, time, memory] = entries, points = num(said(worth || info)), facts = entries.slice(0, 3).map((e, i) => [['Points', 'Time', 'Memory'][i], said(e)]);
+        const submit = $('a.button', info), links = $$('a[href]', info).filter(a => a !== submit && !a.closest('.problem-info-entry, #allowed-langs, #problem-types, #available-judges') && txt(a));
+        const is = (a, r) => r.test(a.getAttribute('href')), section = links.filter(a => is(a, /\/(submissions|rank|editorial)\b/));
+        const solved = $('a .title-state', head), left = $('.submissions-left', info);
+        const about = [
+          ...entries.slice(3).map(e => ({ t: called(e), links: $$('a', e).map(a => link(a)), text: said(e) })),
+          ...[[time, 'Time by language'], [memory, 'Memory by language']].map(([e, t]) => ({ t, rows: e ? extra(e) : [] })).filter(x => x.rows.length),
+          // the types give away how to solve it, so they stay out of sight, and out of this copy, until somebody asks
+          ...['#problem-types', '#allowed-langs', '#available-judges'].map(s => $(s, info)).filter(Boolean).map(e => ({ t: txt($('.toggle, .pi-name', e)).replace(/\s*[:：]$/, ''), shut: () => txt($('.toggled, .pi-value', e)) })),
+        ];
+        const pdf = $('a.view-pdf', head);
+        return {
+          ...base, kind: 'problem', id, facts, diff: dmoj.diff(points), ghost: points ? String(points) : '', state: solved ? (solved.matches('.solved-problem-color') ? 'done' : 'tried') : '',
+          tags: [solved && { ...link(solved.closest('a')), t: solved.matches('.solved-problem-color') ? 'Solved' : 'Attempted' }, left && txt(left), ...$$('.organization-tag a', head).map(a => link(a))].filter(Boolean),
+          tabs: [{ t: 'Statement', href: path, on: true }, ...section.map(a => link(a))], submit: submit?.hasAttribute('href') ? link(submit) : null,
+          actions: pdf ? [{ ...link(pdf), t: 'PDF', title: txt(pdf) }] : [], rest: true, body: sheet,
+          side: [{ title: 'About', about, items: links.filter(a => !section.includes(a)).map(a => link(a)), stays: true }],
+          drop: [...base.drop, $('#content-right', box)],
+        };
+      }
+
+      const table = $('#problem-table', box);
+      if (table && /^\/problems\/?/.test(path)) {
+        const cell = (tr, k) => { const i = $$('thead th', table).findIndex(t => t.classList.contains(k)); return i < 0 ? null : tr.cells[i]; };
+        const rows = $$('tbody tr', table).map(tr => {
+          const a = $('td.problem a', tr); if (!a) return null;
+          const worth = txt($('td.p', tr)), rate = txt($('td.ac-rate', tr)), people = txt($('td.users', tr)), mark = $('td[solved]', tr)?.getAttribute('solved'), note = $('a[href$="/editorial"]', tr);
+          return { id: a.getAttribute('href').split('/')[2], no: worth, t: txt(a), href: a.getAttribute('href'), sub: txt(cell(tr, 'category')), tags: [...$$('.type-tag', tr).map(txt), note && 'Editorial'].filter(Boolean), stat: [people && `${people} solved`, rate].filter(Boolean).join(' · '), statTitle: 'People who solved it, and the accepted share of all submissions', diff: dmoj.diff(num(worth)), state: { 1: 'done', 0: 'tried' }[mark] || '' };
+        }).filter(Boolean);
+        if (rows.length) {
+          const filter = $('#filter-form', box), panel = filter?.closest('.sidebox') || filter, hot = $$('.hot-problem-link', box), pages = $$('ul.pagination', box), last = pages[pages.length - 1];
+          const holder = table.closest('.h-scrollable-table') || table, known = new Map([...(memo?.dmoj?.items || []), ...rows.map(({ id: k, t, href, sub }) => ({ id: k, t, href, sub }))].map(p => [p.id, p]));
+          const said = { solved: 'Solved', editorial: 'Editorial' }, asked = new URLSearchParams(location.search).get('search');
+          return {
+            ...base, kind: 'list', kicker: asked ? `Search: ${asked}` : '', chapters: [{ name: '', items: rows }],
+            search: q => `/problems/?search=${encodeURIComponent(q)}`, sorts: $$('thead a[href]', table).map(a => { const k = a.closest('th').className, arrow = txt(a).match(/[▴▾▲▼↑↓]/)?.[0]; return link(a, { t: said[k] ? said[k] + (arrow ? ' ' + arrow : '') : txt(a), on: !!arrow }); }),
+            side: [hot.length && { title: 'Hot problems', items: hot.map(a => link(a)) }].filter(Boolean),
+            keep: [panel, last].filter(Boolean), open: true, lead: !!panel, drop: [...base.drop, holder, ...pages.slice(0, -1)],
+            store: { dmoj: { items: [...known.values()].slice(-5000) } },
+          };
+        }
+      }
+
+      const sub = $('.submission-info', box), source = $('.source-code', box);
+      return {
+        ...base, kind: 'sheet', kicker: sub ? [...($('.submission-date', sub) || sub).childNodes].map(n => n.textContent.trim()).filter(Boolean).join(' · ') : '', wide: path === '/' || /^\/(submissions?|src|contests?|users|user|posts|runtimes|status|stats|organizations?|tickets?|problem\/[^/]+\/(rank|submissions))\b/.test(path) || $$('thead th', box).length > 6,
+        drop: [...base.drop, sub].filter(Boolean), codes: /^\/src\//.test(path) && source ? $$('pre', source).slice(0, 1) : [], language: txt($('.submission-date > span', sub)),
+      };
+    },
+    // An h4 before the block, with the site's own Copy button in between
+    samples: root => $$('pre', root).flatMap(pre => {
+      let label = pre.previousElementSibling; if (label?.matches('.copy-clipboard')) label = label.previousElementSibling;
+      const m = label && /^H\d$/.test(label.tagName) && !/format|spec/i.test(txt(label)) ? txt(label).match(/^(?:sample|example|exemple)?s?\s*(?:(output|sortie)|(input|entrée))\b/i) : null;
+      return m ? [{ kind: m[1] ? 'out' : 'in', label, pre }] : [];
+    }),
+  };
+
+  const host = { 'cses.fi': 'cses', 'www.cses.fi': 'cses', 'oj.uz': 'ojuz', 'atcoder.jp': 'atcoder', 'qoj.ac': 'qoj', 'www.qoj.ac': 'qoj', 'dmoj.ca': 'dmoj', 'www.dmoj.ca': 'dmoj' };
+  return { cses, ojuz, atcoder, qoj, dmoj, $, $$, txt, num, of: h => host[h] };
 })();

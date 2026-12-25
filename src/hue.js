@@ -1,4 +1,4 @@
-// QOJ's scripts colour names, scores and times one by one, for white paper. Each coloured element gets the hue
+// QOJ's scripts colour names, scores and times one by one, for white paper; DMOJ's score cells do too. Each coloured element gets the hue
 // of its colour as an attribute, and css/page.css picks a shade of it that reads on the theme.
 JST.hue = (() => {
   const pen = document.createElement('canvas').getContext('2d'), seen = new Map();
@@ -16,7 +16,7 @@ JST.hue = (() => {
   function mark(e) {
     const c = e.style?.color || (e.tagName === 'FONT' && e.color);
     if (!c || /^(inherit|currentcolor|transparent|var)/i.test(c)) return e.removeAttribute('data-jst-hue');
-    if (e.closest('pre, svg, .CodeMirror, .ace_editor, .MathJax_SVG, .MathJax, .btn')) return;
+    if (e.closest('pre, svg, .CodeMirror, .ace_editor, .MathJax_SVG, .MathJax, .btn, .contest-tag')) return;
     const h = of(c); if (e.getAttribute('data-jst-hue') !== h) e.setAttribute('data-jst-hue', h);
   }
   const all = root => { if (root.nodeType === 1) { if (root.matches('[style], font')) mark(root); root.querySelectorAll('[style*="color"], font[color]').forEach(mark); } };
