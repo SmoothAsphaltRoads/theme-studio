@@ -1,0 +1,110 @@
+{
+  "manifest_version": 3,
+  "name": "Judge Studio: themes for CSES, oj.uz and AtCoder",
+  "short_name": "Judge Studio",
+  "version": "2.1.0",
+  "description": "Rebuilds CSES, oj.uz and AtCoder around painted scenes, woodblock prints, manga ink, pixel art and newsprint.",
+  "minimum_chrome_version": "121",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://localhost/*"
+  ],
+  "commands": {
+    "send-problem": {
+      "suggested_key": {
+        "default": "Alt+Shift+U"
+      },
+      "description": "Send the oj.uz problem to cph-ng"
+    }
+  },
+  "icons": {
+    "16": "assets/icons/16.png",
+    "48": "assets/icons/48.png",
+    "128": "assets/icons/128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Judge Studio"
+  },
+  "options_ui": {
+    "page": "studio/studio.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "scripts": [
+      "src/sound.js",
+      "src/background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://cses.fi/*",
+        "https://www.cses.fi/*",
+        "https://oj.uz/*",
+        "https://atcoder.jp/*"
+      ],
+      "exclude_matches": [
+        "https://oj.uz/static/*"
+      ],
+      "css": [
+        "css/page.css"
+      ],
+      "js": [
+        "src/core.js",
+        "src/scenes.js",
+        "src/read.js",
+        "src/code.js",
+        "src/translate.js",
+        "src/text.js",
+        "src/pdf.js",
+        "src/shell-css.js",
+        "src/shell.js",
+        "src/task.js",
+        "src/reading.js",
+        "src/scene.js",
+        "src/look.js",
+        "src/moments-css.js",
+        "src/moments.js",
+        "src/watch.js",
+        "src/main.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/scenes/*",
+        "assets/prints/*",
+        "assets/backdrops/*",
+        "assets/fonts/*"
+      ],
+      "matches": [
+        "https://cses.fi/*",
+        "https://www.cses.fi/*",
+        "https://oj.uz/*",
+        "https://atcoder.jp/*"
+      ]
+    },
+    {
+      "resources": [
+        "pdf/*"
+      ],
+      "matches": [
+        "https://oj.uz/*"
+      ]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "judge-studio@local",
+      "strict_min_version": "128.0"
+    }
+  }
+}

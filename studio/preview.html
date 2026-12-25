@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Preview</title>
+<link rel="stylesheet" href="../css/page.css">
+</head>
+<body>
+<div id="page"><div class="md" id="statement">
+<p>The village hangs <i>n</i> paper lanterns along the river, one on each post, numbered from left to right. Lantern <i>i</i> burns for <i>t<sub>i</sub></i> minutes. A visitor who walks from post <i>a</i> to post <i>b</i> sees the river lit only while every lantern between them still burns.</p>
+<p>For each visitor, find how long their walk stays lit.</p>
+<h1>Input</h1>
+<p>The first line has two integers <i>n</i> and <i>q</i>: the number of lanterns and visitors. The second line has <i>n</i> integers <i>t<sub>1</sub></i>, <i>t<sub>2</sub></i>, …, <i>t<sub>n</sub></i>. After this come <i>q</i> lines, each with two integers <i>a</i> and <i>b</i>.</p>
+<h1>Output</h1>
+<p>For each visitor, print one integer: how many minutes the whole walk stays lit.</p>
+<h1>Constraints</h1>
+<ul><li>1 ≤ <i>n</i>, <i>q</i> ≤ 2 · 10<sup>5</sup></li><li>1 ≤ <i>t<sub>i</sub></i> ≤ 10<sup>9</sup></li><li>1 ≤ <i>a</i> ≤ <i>b</i> ≤ <i>n</i></li></ul>
+<h1>Example</h1>
+<p>Input:</p>
+<pre>6 3
+30 45 20 60 50 25
+1 2
+2 4
+4 5</pre>
+<p>Output:</p>
+<pre>30
+20
+50</pre>
+</div></div>
+<script src="../src/core.js"></script><script src="../src/scenes.js"></script><script src="../src/read.js"></script>
+<script src="../src/shell-css.js"></script><script src="../src/shell.js"></script><script src="../src/scene.js"></script><script src="../src/look.js"></script>
+<script src="../src/moments-css.js"></script><script src="../src/moments.js"></script><script src="preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+{
+ "scenes": {
+  "sky-islands": {
+   "src": "sky-islands.webp",
+   "name": "Sky Islands",
+   "note": "A temple above the clouds",
+   "mood": "easy",
+   "accent": "#ffd08f",
+   "motes": "dust",
+   "tint": [
+    14,
+    28,
+    60
+   ]
+  },
+  "hill-town": {
+   "src": "hill-town.webp",
+   "name": "Hill Town",
+   "note": "Hydrangeas by the sea, two cats on the steps",
+   "mood": "easy",
+   "accent": "#9cc8ff",
+   "motes": "dust",
+   "tint": [
+    8,
+    30,
+    54
+   ]
+  },
+  "rooftop": {
+   "src": "rooftop.webp",
+   "name": "Rooftop",
+   "note": "The tallest cloud of the summer",
+   "mood": "easy",
+   "accent": "#93d2ff",
+   "motes": "dust",
+   "tint": [
+    8,
+    30,
+    66
+   ]
+  },
+  "sakura-river": {
+   "src": "sakura-river.webp",
+   "name": "Sakura River",
+   "note": "Petals over the red bridge",
+   "mood": "easy",
+   "accent": "#ffb3dc",
+   "motes": "petals",
+   "tint": [
+    46,
+    26,
+    58
+   ]
+  },
+  "sky-road": {
+   "src": "crossing.webp",
+   "name": "Sky Road",
+   "note": "A drowned highway under summer clouds",
+   "mood": "easy",
+   "accent": "#ffd45e",
+   "motes": "dust",
+   "tint": [
+    8,
+    24,
+    48
+   ]
+  },
+  "evening-line": {
+   "src": "mirror-train.webp",
+   "name": "Evening Line",
+   "note": "The last train crosses the water",
+   "mood": "medium",
+   "accent": "#ffb482",
+   "motes": "dust",
+   "tint": [
+    44,
+    24,
+    54
+   ]
+  },
+  "firefly-forest": {
+   "src": "firefly-forest.webp",
+   "name": "Firefly Forest",
+   "note": "The oldest tree, lit from inside",
+   "mood": "medium",
+   "accent": "#8ff0a4",
+   "motes": "fireflies",
+   "tint": [
+    7,
+    30,
+    30
+   ]
+  },
+  "snow-village": {
+   "src": "snow-lantern.webp",
+   "name": "Snow Village",
+   "note": "Lanterns along the frozen river",
+   "mood": "medium",
+   "accent": "#ffb469",
+   "motes": "snow",
+   "tint": [
+    10,
+    20,
+    62
+   ]
+  },
+  "night-desk": {
+   "src": "desk-night.webp",
+   "name": "Night Desk",
+   "note": "One more problem before bed",
+   "mood": "medium",
+   "accent": "#ffc66e",
+   "motes": "dust",
+   "tint": [
+    26,
+    20,
+    32
+   ]
+  },
+  "sleeping-giant": {
+   "src": "giant.webp",
+   "name": "Sleeping Giant",
+   "note": "A forest grew over the last machine",
+   "mood": "medium",
+   "accent": "#ffae7d",
+   "motes": "dust",
+   "tint": [
+    6,
+    40,
+    46
+   ]
+  },
+  "comet": {
+   "src": "comet.webp",
+   "name": "Split Comet",
+   "note": "It broke in two above the valley",
+   "mood": "medium",
+   "accent": "#86d6ff",
+   "motes": "stars",
+   "tint": [
+    8,
+    16,
+    44
+   ]
+  },
+  "sacred-tree": {
+   "src": "sacred-tree.webp",
+   "name": "Sacred Tree",
+   "note": "A rope around the oldest tree",
+   "mood": "medium",
+   "accent": "#82f0a4",
+   "motes": "fireflies",
+   "tint": [
+    6,
+    26,
+    22
+   ]
+  },
+  "rain-neon": {
+   "src": "rain-neon.webp",
+   "name": "Neon Rain",
+   "note": "Walking home the long way",
+   "mood": "medium",
+   "accent": "#ff7ad9",
+   "tint": [
+    14,
+    16,
+    44
+   ],
+   "motes": "rain"
+  },
+  "storm-dragon": {
+   "src": "storm-dragon.webp",
+   "name": "Storm Dragon",
+   "note": "It has been waiting on the summit",
+   "mood": "hard",
+   "accent": "#74eaff",
+   "motes": "rain",
+   "tint": [
+    6,
+    30,
+    40
+   ]
+  },
+  "red-moon": {
+   "src": "red-moon.webp",
+   "name": "Red Moon",
+   "note": "A lone swordsman at the edge",
+   "mood": "hard",
+   "accent": "#ff7a78",
+   "motes": "embers",
+   "tint": [
+    36,
+    8,
+    18
+   ]
+  },
+  "eclipse-lilies": {
+   "src": "eclipse-lilies.webp",
+   "name": "Eclipse",
+   "note": "Red lilies under a black sun",
+   "mood": "hard",
+   "accent": "#ff8296",
+   "motes": "petals",
+   "tint": [
+    36,
+    10,
+    38
+   ]
+  },
+  "silver-field": {
+   "src": "duel.webp",
+   "name": "Silver Field",
+   "note": "One strike lights up the whole field",
+   "mood": "hard",
+   "accent": "#bcc8ff",
+   "motes": "stars",
+   "tint": [
+    12,
+    14,
+    46
+   ]
+  }
+ },
+ "prints": {
+  "red-fuji": {
+   "src": "red-fuji.jpg",
+   "crop": [
+    0.004,
+    0.03,
+    0.996,
+    0.86
+   ],
+   "name": "Red Fuji",
+   "note": "Hokusai, about 1831",
+   "mood": "easy",
+   "accent": "#c8321f",
+   "pos": "70% 40%",
+   "q": 76
+  },
+  "kajikazawa": {
+   "src": "kajikazawa.jpg",
+   "crop": [
+    0.01,
+    0.03,
+    0.99,
+    0.88
+   ],
+   "name": "Fisherman at Kajikazawa",
+   "note": "Hokusai, about 1831",
+   "mood": "easy",
+   "accent": "#1c4076",
+   "pos": "50% 40%",
+   "q": 74
+  },
+  "great-wave": {
+   "src": "wave.jpg",
+   "crop": [
+    0.02,
+    0.05,
+    0.985,
+    0.93
+   ],
+   "name": "The Great Wave",
+   "note": "Hokusai, about 1831",
+   "mood": "medium",
+   "accent": "#1c4076",
+   "pos": "50% 45%",
+   "q": 74
+  },
+  "lightning": {
+   "src": "lightning.jpg",
+   "crop": [
+    0.006,
+    0.02,
+    0.994,
+    0.9
+   ],
+   "name": "Lightning below the Summit",
+   "note": "Hokusai, about 1831",
+   "mood": "hard",
+   "accent": "#d8442c",
+   "pos": "70% 40%",
+   "q": 76
+  },
+  "skeleton": {
+   "src": "skeleton.jpg",
+   "sheets": [
+    [
+     9,
+     9,
+     737,
+     1100
+    ],
+    [
+     758,
+     9,
+     1494,
+     1100
+    ],
+    [
+     1512,
+     9,
+     2246,
+     1100
+    ]
+   ],
+   "name": "The Skeleton Spectre",
+   "note": "Kuniyoshi, about 1844",
+   "mood": "hard",
+   "accent": "#c23a22",
+   "pos": "62% 30%",
+   "q": 80
+  }
+ }
+}
