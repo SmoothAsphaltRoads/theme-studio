@@ -62,9 +62,9 @@ var JST = {
   async load() { return JST.merge((await chrome.storage.local.get('settings')).settings); },
   save: settings => chrome.storage.local.set({ settings }),
 
-  // PDFs already read and texts already translated, so they open at once next time. The oldest make room.
+  // PDFs already read, texts already translated and oj.uz submissions already looked at, so they open at once next time. The oldest make room.
   shelf: {
-    LIMIT: { pdf: 80, tr: 200 },
+    LIMIT: { pdf: 80, tr: 200, sub: 500 },
     async get(kind, id) { const k = `${kind}:${id}`; return (await chrome.storage.local.get(k))[k]; },
     async put(kind, id, value) {
       const k = `${kind}:${id}`, all = 'shelf:' + kind, list = [...((await chrome.storage.local.get(all))[all] || []).filter(x => x !== k), k];

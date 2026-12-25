@@ -122,7 +122,7 @@ JST.shell = (() => {
         h('div.plate', {},
           (where || m.kicker || crumb) && h('p.kicker', {}, where && h('span.where', { lang: /[一-龠]/.test(where) ? 'ja' : null }, where), m.kicker && h('span.set', {}, m.kicker), m.of && JP.test(cfg.theme) && h('span.pos', {}, `${m.no} / ${m.of}`), !m.kicker && crumb),
           h('h1.title', { 'data-long': m.title.length > 46 ? '2' : m.title.length > 24 ? '1' : null }, m.title),
-          m.tags?.length && h('ul.tags', {}, m.tags.map(t => h('li', {}, t.href ? a('', t) : t))),
+          m.tags?.length ? h('ul.tags', {}, m.tags.map(t => h('li', {}, t.href ? a('', t) : t))) : null,
           facts(m),
           m.tools),
         m.show,
@@ -243,6 +243,7 @@ JST.shell = (() => {
     signed = !!reader.me();
     const view = m.live && cfg.view === 'cinema' ? 'cinema' : cfg.view;
     const cards = view === 'focus' || (view === 'split' && m.form) ? [] : [m.kind === 'list' && m.chapters.length > 1 && index(m), ...(m.side || []).filter(s => s.node || s.items?.length).map(card)].filter(Boolean);
+    if (m.sewn && view !== 'focus') cards.unshift(m.sewn);
     if (m.kind === 'list') m.tools = tools(m);
     const slot = h('slot', { name: 'main' });
     app = h('div.app', { 'data-theme': cfg.theme, 'data-view': view, 'data-kind': m.kind, 'data-site': site, 'data-diff': m.diff, 'data-live': m.live || null, 'data-wide': m.wide || null, 'data-form': m.form ? '' : null },
@@ -250,6 +251,7 @@ JST.shell = (() => {
       hero(m, cfg, act),
       h('main.stage.wrap' + (cards.length ? '' : '.solo'), {},
         h('div.main', {},
+          m.sewn && view === 'focus' && m.sewn,
           m.kind === 'list' && [board(m), h('p.pane.none', { hidden: true }, glass(), h('span', {}, 'Nothing matches. Clear the search or pick another level.')), m.extra?.length && h('p.extra', {}, m.extra.map(x => a('', x)))],
           m.keep.length ? (m.open ? h('div.open', {}, slot) : h('div.pane.sheet', {}, glass(), h('div.work', {}, slot))) : null,
           m.kind === 'problem' && pager(m)),

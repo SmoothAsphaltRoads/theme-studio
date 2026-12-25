@@ -20,6 +20,7 @@
       const pic = look.dress(cfg, site, model, mine);
       if (model.kind === 'home') model.show = countdown(model.upcoming[0]);
       if (site === 'atcoder' && model.kind === 'problem' && model.span && !model.live) model.asks = JST.lookup.parts(model.id);
+      if (site === 'ojuz' && model.kind === 'problem') model.sewn = JST.stitch.card(model.id, active);
       const app = JST.shell.draw(reader, site, model, data, cfg, act);
       app.querySelector('.nav > .wrap').dataset.date = [model.live ? 'Live edition' : 'Daily edition', new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 'Price: one submission'].join('  ·  ');
       look.backdrop(cfg, model, pic);

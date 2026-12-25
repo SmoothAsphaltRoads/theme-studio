@@ -70,6 +70,7 @@
         "src/shell.js",
         "src/task.js",
         "src/lookup.js",
+        "src/stitch.js",
         "src/reading.js",
         "src/scene.js",
         "src/look.js",
