@@ -19,7 +19,6 @@
       const data = reader.nav(path);
       const pic = look.dress(cfg, site, model, mine);
       if (model.kind === 'home') model.show = countdown(model.upcoming[0]);
-      if (site === 'atcoder' && model.kind === 'problem' && model.span && !model.live) model.asks = JST.lookup.parts(model.id);
       if (site === 'ojuz' && model.kind === 'problem') model.sewn = JST.stitch.card(model.id, active);
       const typing = !!JST.shell.root?.activeElement?.closest('.tabs');
       const app = JST.shell.draw(reader, site, model, data, cfg, act);

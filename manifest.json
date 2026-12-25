@@ -8,13 +8,10 @@
   "permissions": [
     "storage",
     "unlimitedStorage",
-    "offscreen",
-    "declarativeNetRequestWithHostAccess"
+    "offscreen"
   ],
   "host_permissions": [
-    "http://localhost/*",
-    "https://kenkoooo.com/*",
-    "https://atcoder-tagged-backend.onrender.com/*"
+    "http://localhost/*"
   ],
   "commands": {
     "send-problem": {
@@ -81,7 +78,6 @@
         "src/shell-css.js",
         "src/shell.js",
         "src/task.js",
-        "src/lookup.js",
         "src/stitch.js",
         "src/reading.js",
         "src/scene.js",

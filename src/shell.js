@@ -108,10 +108,7 @@ JST.shell = (() => {
   function facts(m) {
     const list = [...(m.facts || [])];
     if (m.diff) list.push(['Level', DIFF[m.diff], m.diff]);
-    if (!list.length && !m.asks) return null;
-    const items = list.map(([k, v, d]) => h('li', { 'data-k': k.toLowerCase(), 'data-diff': d }, h('b', {}, v), h('span', {}, k)));
-    if (m.asks) items.splice(list.findLastIndex(([k]) => /^(Time|Memory)$/.test(k)) + 1, 0, ...m.asks.items); // right after the limits
-    return [h('ul.facts', {}, items), m.asks?.row];
+    return list.length ? h('ul.facts', {}, list.map(([k, v, d]) => h('li', { 'data-k': k.toLowerCase(), 'data-diff': d }, h('b', {}, v), h('span', {}, k)))) : null;
   }
   const tabs = m => (m.tabs?.length > 1 ? h('nav.tabs', { 'aria-label': 'Sections' }, m.tabs.map(t => a('', t, h('span', {}, t.t), t.badge && h('em', {}, t.badge)))) : null);
 
